@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard LISA — Kejuruteraan Mekanikal PUO [Paparan Sahaja]</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --hijau: #1a7a4a;
+    --hijau-muda: #27ae60;
+    --hijau-cerah: #2ecc71;
+    --hijau-bg: #e8f5ee;
+    --pink: #e91e8c;
+    --pink-muda: #f06292;
+    --pink-cerah: #ff80ab;
+    --pink-bg: #fce4ec;
+    --putih: #ffffff;
+    --abu: #f4f6f9;
+    --abu-teks: #6c757d;
+    --gelap: #2d3748;
+    --border: #dee2e6;
+    --tiada: #e74c3c;
+    --ada: #27ae60;
+    --extend: #f39c12;
+    --tlisa: #9b59b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e8f5ee 0%, #fce4ec 100%);
+    min-height: 100vh;
+    color: var(--gelap);
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--hijau) 0%, #0d5c36 50%, #c2185b 100%);
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+  .header-left h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.5px; }
+  .header-left p { font-size: 0.85rem; opacity: 0.85; margin-top: 3px; }
+  .header-badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  /* ── Tab Nav ── */
+  .tab-nav {
+    background: white;
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    padding: 0 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .tab-btn {
+    padding: 14px 24px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--abu-teks);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--hijau); }
+  .tab-btn.active { color: var(--hijau); border-bottom-color: var(--pink); }
+
+  /* ── Main Content ── */
+  .content { padding: 25px 30px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── KPI Cards ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+  }
+  .kpi-card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    border-left: 4px solid var(--hijau);
+    transition: transform 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card.pink { border-left-color: var(--pink); }
+  .kpi-card.tiada { border-left-color: var(--tiada); }
+  .kpi-card.extend { border-left-color: var(--extend); }
+  .kpi-card.tlisa { border-left-color: var(--tlisa); }
+  .kpi-label { font-size: 0.75rem; color: var(--abu-teks); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 2rem; font-weight: 800; color: var(--gelap); line-height: 1.1; margin: 6px 0 2px; }
+  .kpi-sub { font-size: 0.75rem; color: var(--abu-teks); }
+  .kpi-icon { font-size: 1.5rem; float: right; margin-top: -30px; opacity: 0.6; }
+
+  /* ── Chart Grid ── */
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .chart-grid-full { margin-bottom: 20px; }
+
+  .chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  }
+  .chart-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gelap);
+    margin-bottom: 4px;
+  }
+  .chart-sub {
+    font-size: 0.75rem;
+    color: var(--abu-teks);
+    margin-bottom: 14px;
+  }
+  .chart-div { width: 100%; }
+
+  /* ── Filter Bar ── */
+  .filter-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-label { font-size: 0.85rem; font-weight: 600; color: var(--gelap); white-space: nowrap; }
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: white;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--abu-teks);
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--hijau); color: var(--hijau); }
+  .filter-btn.active { background: var(--hijau); border-color: var(--hijau); color: white; }
+  .filter-btn.pink-active { background: var(--pink); border-color: var(--pink); color: white; }
+
+  .search-box {
+    margin-left: auto;
+    padding: 7px 14px;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.82rem;
+    outline: none;
+    width: 220px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--pink); }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    overflow: hidden;
+  }
+  .table-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-title { font-size: 0.95rem; font-weight: 700; color: var(--gelap); }
+  .table-count {
+    background: var(--pink-bg);
+    color: var(--pink);
+    border-radius: 12px;
+    padding: 3px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: linear-gradient(135deg, var(--hijau) 0%, #1a9956 100%);
+    color: white;
+    padding: 11px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid #f0f0f0; transition: background 0.15s; }
+  tbody tr:hover { background: var(--hijau-bg); }
+  tbody td { padding: 10px 14px; font-size: 0.82rem; }
+  .td-no { color: var(--abu-teks); font-weight: 600; width: 40px; }
+  .td-regnum { font-family: monospace; font-size: 0.78rem; color: #555; }
+  .td-nama { font-weight: 600; max-width: 200px; }
+  .td-prog {
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    display: inline-block;
+  }
+  .prog-DAD { background: #e8f5ee; color: var(--hijau); }
+  .prog-DEM { background: #e3f2fd; color: #1565c0; }
+  .prog-DKM { background: #fce4ec; color: var(--pink); }
+  .prog-DPU { background: #fff3e0; color: #e65100; }
+
+  .badge {
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-block;
+  }
+  .badge-lisa { background: #e8f5ee; color: var(--hijau-muda); }
+  .badge-extend { background: #fff3e0; color: var(--extend); }
+  .badge-tlisa { background: #f3e5f5; color: var(--tlisa); }
+  .badge-tangguh { background: #fff8e1; color: #f9a825; }
+
+  .firma-cell { display: flex; align-items: center; gap: 8px; }
+  .firma-text { font-size: 0.8rem; color: var(--gelap); flex: 1; }
+  .tiada-tag {
+    background: #fdecea;
+    color: var(--tiada);
+    border-radius: 10px;
+    padding: 2px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .btn-edit {
+    padding: 4px 12px;
+    border-radius: 8px;
+    border: 2px solid var(--pink);
+    background: white;
+    color: var(--pink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-edit:hover { background: var(--pink); color: white; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    width: 480px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--gelap);
+    margin-bottom: 4px;
+  }
+  .modal-sub { font-size: 0.82rem; color: var(--abu-teks); margin-bottom: 20px; }
+  .modal-nama { font-weight: 700; color: var(--pink); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 0.82rem; font-weight: 700; color: var(--gelap); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .form-input:focus { border-color: var(--hijau); }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .btn-batal {
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: white;
+    color: var(--abu-teks);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .btn-simpan {
+    padding: 9px 24px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, var(--hijau), var(--pink));
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: opacity 0.2s;
+  }
+  .btn-simpan:hover { opacity: 0.9; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(135deg, var(--hijau), #1a9956);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    z-index: 2000;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+  .toast.show { display: block; }
+
+  /* ── Progress Bar ── */
+  .progress-wrap { background: #eee; border-radius: 10px; height: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 10px; transition: width 0.6s ease; }
+
+  /* ── Summary Table (Ringkasan) ── */
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .summary-table th { background: var(--hijau-bg); color: var(--hijau); padding: 10px 14px; font-weight: 700; text-align: center; border-bottom: 2px solid var(--hijau-cerah); }
+  .summary-table td { padding: 10px 14px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+  .summary-table tr:last-child td { font-weight: 800; background: #fff8f0; }
+  .summary-table tr:hover td { background: var(--hijau-bg); }
+
+  /* Pagination */
+  .pagination { padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); }
+  .pg-info { font-size: 0.8rem; color: var(--abu-teks); }
+  .pg-btns { display: flex; gap: 6px; }
+  .pg-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pg-btn:hover, .pg-btn.active { background: var(--hijau); color: white; border-color: var(--hijau); }
+  .pg-btn:disabled { opacity: 0.4; cursor: default; }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .header { flex-direction: column; gap: 10px; text-align: center; }
+    .content { padding: 15px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .tab-nav { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <h1>🏭 Dashboard Latihan Industri (LISA)</h1>
+    <p>Kejuruteraan Mekanikal — Politeknik Ungku Omar, Ipoh</p>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+    <div class="header-badge">📅 Sesi II 2026/2027 &nbsp;|&nbsp; Kemaskini: 25 Nov 2026</div>
+    <div style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.55);border-radius:12px;padding:4px 16px;font-size:0.75rem;font-weight:800;color:white;letter-spacing:1px">🔒 PAPARAN SAHAJA</div>
+  </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('ringkasan')">📊 Ringkasan</button>
+  <button class="tab-btn" onclick="switchTab('tiada-firma')">⚠️ Tiada Firma</button>
+  <button class="tab-btn" onclick="switchTab('semua-pelajar')">👥 Semua Pelajar</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB 1: RINGKASAN
+══════════════════════════════════════════════════════ -->
+<div class="content">
+<div id="tab-ringkasan" class="tab-panel active">
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Jumlah Pelajar</div>
+      <div class="kpi-value" id="kpi-jumlah">403</div>
+      <div class="kpi-sub">4 Program</div>
+      <div class="kpi-icon">🎓</div>
+    </div>
+    <div class="kpi-card pink">
+      <div class="kpi-label">Status LISA</div>
+      <div class="kpi-value" id="kpi-lisa">353</div>
+      <div class="kpi-sub" id="kpi-lisa-pct">87.6%</div>
+      <div class="kpi-icon">✅</div>
+    </div>
+    <div class="kpi-card extend">
+      <div class="kpi-label">PELAJAR EXTEND</div>
+      <div class="kpi-value" id="kpi-extend">34</div>
+      <div class="kpi-sub" id="kpi-extend-pct">8.4%</div>
+      <div class="kpi-icon">🔄</div>
+    </div>
+    <div class="kpi-card tlisa">
+      <div class="kpi-label">PELAJAR TLISA</div>
+      <div class="kpi-value" id="kpi-tlisa">16</div>
+      <div class="kpi-sub" id="kpi-tlisa-pct">4.0%</div>
+      <div class="kpi-icon">📋</div>
+    </div>
+    <div class="kpi-card tiada">
+      <div class="kpi-label">⚠️ Tiada Firma</div>
+      <div class="kpi-value" id="kpi-tiada">153</div>
+      <div class="kpi-sub" id="kpi-tiada-pct">38.0%</div>
+      <div class="kpi-icon">🏢</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Jumlah Pelajar Mengikut Program</div>
+      <div class="chart-sub">DAD · DEM · DKM · DPU — Sesi II 2026/2027</div>
+      <div class="chart-div" id="chart1" style="height:300px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Pecahan Status LISA / EXTEND / TLISA</div>
+      <div class="chart-sub">Mengikut program</div>
+      <div class="chart-div" id="chart2" style="height:300px"></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Status Penempatan Firma — Keseluruhan</div>
+      <div class="chart-sub">ADA Firma vs TIADA Firma (donut)</div>
+      <div class="chart-div" id="chart3" style="height:300px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Bilangan Pelajar TIADA Firma Mengikut Program</div>
+      <div class="chart-sub">Pelajar yang belum mendapat penempatan firma</div>
+      <div class="chart-div" id="chart4" style="height:300px"></div>
+    </div>
+  </div>
+
+  <!-- Summary Table -->
+  <div class="chart-card">
+    <div class="chart-title" style="margin-bottom:16px">📋 Ringkasan Statistik Mengikut Program</div>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Program</th>
+          <th>Jumlah</th>
+          <th>LISA</th>
+          <th>EXTEND</th>
+          <th>TLISA</th>
+          <th>ADA Firma</th>
+          <th>TIADA Firma</th>
+          <th>% Penempatan</th>
+        </tr>
+      </thead>
+      <tbody id="summary-tbody"></tbody>
+    </table>
+  </div>
+
+</div><!-- /tab-ringkasan -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     TAB 2: TIADA FIRMA
+══════════════════════════════════════════════════════ -->
+<div id="tab-tiada-firma" class="tab-panel">
+
+  <div class="filter-bar">
+    <span class="filter-label">Tapis Program:</span>
+    <button class="filter-btn active" onclick="filterTiada('SEMUA',this)">Semua</button>
+    <button class="filter-btn" onclick="filterTiada('DAD',this)">DAD</button>
+    <button class="filter-btn" onclick="filterTiada('DEM',this)">DEM</button>
+    <button class="filter-btn" onclick="filterTiada('DKM',this)">DKM</button>
+    <button class="filter-btn" onclick="filterTiada('DPU',this)">DPU</button>
+    <input class="search-box" type="text" placeholder="🔍  Cari nama / no. pendaftaran..." id="search-tiada" oninput="searchTiada()">
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">⚠️ Senarai Pelajar Belum Dapat Firma</div>
+      <div class="table-count" id="tiada-count-badge">153 pelajar</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">Bil</th>
+          <th>No. Pendaftaran</th>
+          <th>Nama Pelajar</th>
+          <th>Program</th>
+          <th>Status</th>
+          <th>Firma</th>
+        </tr>
+      </thead>
+      <tbody id="tiada-tbody"></tbody>
+    </table>
+    <div class="pagination">
+      <div class="pg-info" id="tiada-pg-info"></div>
+      <div class="pg-btns" id="tiada-pg-btns"></div>
+    </div>
+  </div>
+
+</div><!-- /tab-tiada-firma -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     TAB 3: SEMUA PELAJAR
+══════════════════════════════════════════════════════ -->
+<div id="tab-semua-pelajar" class="tab-panel">
+
+  <div class="filter-bar">
+    <span class="filter-label">Tapis Program:</span>
+    <button class="filter-btn active" onclick="filterSemua('SEMUA',this)">Semua</button>
+    <button class="filter-btn" onclick="filterSemua('DAD',this)">DAD</button>
+    <button class="filter-btn" onclick="filterSemua('DEM',this)">DEM</button>
+    <button class="filter-btn" onclick="filterSemua('DKM',this)">DKM</button>
+    <button class="filter-btn" onclick="filterSemua('DPU',this)">DPU</button>
+    <input class="search-box" type="text" placeholder="🔍  Cari nama / no. pendaftaran..." id="search-semua" oninput="searchSemua()">
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">👥 Senarai Semua Pelajar LISA</div>
+      <div class="table-count" id="semua-count-badge">403 pelajar</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">Bil</th>
+          <th>No. Pendaftaran</th>
+          <th>Nama Pelajar</th>
+          <th>Program</th>
+          <th>Status</th>
+          <th>Firma / Syarikat</th>
+        </tr>
+      </thead>
+      <tbody id="semua-tbody"></tbody>
+    </table>
+    <div class="pagination">
+      <div class="pg-info" id="semua-pg-info"></div>
+      <div class="pg-btns" id="semua-pg-btns"></div>
+    </div>
+  </div>
+
+</div><!-- /tab-semua-pelajar -->
+</div><!-- /content -->
+
+
+<script>
+// ════════════════════════════════════════════
+// DATA PELAJAR (Diekstrak dari PDF)
+// ════════════════════════════════════════════
+let pelajar = [
+// ── DAD (135) ──
+{id:1,prog:"DAD",reg:"01DAD22F2012",nama:"BADRUL AMIN BIN MUHAMMAD GHAZALI",status:"LISA",kod:"PERA4388",firma:"AUTORIA SDN BHD"},
+{id:2,prog:"DAD",reg:"01DAD22F2022",nama:"ARUN A/L GANAPATHY",status:"LISA",kod:"",firma:""},
+{id:3,prog:"DAD",reg:"01DAD23F1038",nama:"NAZRUL NAZHAN BIN ZAMRI",status:"LISA",kod:"KEDA1427",firma:"RAB CERIA ENTERPRISE (CAW. PADANG SERAI)"},
+{id:4,prog:"DAD",reg:"01DAD23F1047",nama:"MUHAMMAD NABILL SOLIHIN BIN MD OSMAN ANI",status:"LISA",kod:"SELA3866",firma:"JV AUTO RESOURCES (M) SDN BHD"},
+{id:5,prog:"DAD",reg:"01DAD23F1060",nama:"NUFAEL EIDLAN BIN IBRAHIM ASUAD",status:"LISA",kod:"PULA1446",firma:"S&D TAMA MALAYSIA SDN. BHD."},
+{id:6,prog:"DAD",reg:"01DAD23F1072",nama:"MUHAMMAD UZAIR BIN OTHMAN",status:"LISA",kod:"PULA1446",firma:"S&D TAMA MALAYSIA SDN. BHD."},
+{id:7,prog:"DAD",reg:"01DAD23F1130",nama:"MUHAMMAD ADAM ALAUDDIN BIN ABD AZIZ",status:"LISA",kod:"",firma:""},
+{id:8,prog:"DAD",reg:"01DAD23F2002",nama:"AHMAD SYAFIQ BIN SHAHBUDIN",status:"LISA",kod:"PERA5487",firma:"OTOMOBIL MERIAH SDN BHD"},
+{id:9,prog:"DAD",reg:"01DAD23F2004",nama:"MUHAMMAD AMMAR BIN AZUAN",status:"LISA",kod:"",firma:""},
+{id:10,prog:"DAD",reg:"01DAD23F2020",nama:"MUHAMAD DANISH HAZZIM BIN MOHAMAD HANAPI",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:11,prog:"DAD",reg:"01DAD23F2022",nama:"HARITH IMRAN JAUHARI BIN SHAHIRMAN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:12,prog:"DAD",reg:"01DAD24F1001",nama:"MUHAMMAD FAIZ JAZMI BIN RAHIMI",status:"LISA",kod:"PERA3711",firma:"TIAN SIANG PREMIUM AUTO SDN BHD (IPOH)"},
+{id:13,prog:"DAD",reg:"01DAD24F1002",nama:"MUHAMMAD HARIZ BIN MOHD HUZAINI",status:"LISA",kod:"PERA3711",firma:"TIAN SIANG PREMIUM AUTO SDN BHD (IPOH)"},
+{id:14,prog:"DAD",reg:"01DAD24F1003",nama:"YUVANEESH A/L ASHOK",status:"LISA",kod:"SELA2355",firma:"HARTALEGA NGC SDN BHD"},
+{id:15,prog:"DAD",reg:"01DAD24F1004",nama:"MUHAMMAD HAEKAL BIN HUSSEIN",status:"LISA",kod:"SELA4064",firma:"PUSAT SERVIS & TRANSMISI DENGKIL"},
+{id:16,prog:"DAD",reg:"01DAD24F1006",nama:"MUHAMMAD HAFIZUDDIN BIN MOHD KHOSAINE",status:"LISA",kod:"PULA1068",firma:"KEJURUTERAAN ANGGERIK HARUM AUTO (M) SDN BHD"},
+{id:17,prog:"DAD",reg:"01DAD24F1007",nama:"IMRAN YUSUF BIN NOOR SALIZAM",status:"LISA",kod:"SELA3656",firma:"MILLENNIUM AUTOHAUS SDN BHD"},
+{id:18,prog:"DAD",reg:"01DAD24F1009",nama:"MUHAMMAD ADAM IRMIYA BIN AMIR MUSLIADI",status:"LISA",kod:"PULA1464",firma:"SARINANI MOTORS SDN. BHD. (PERODUA BATU KAWAN)"},
+{id:19,prog:"DAD",reg:"01DAD24F1010",nama:"HILMI RIDZUAN BIN HAIRUL AZMAN",status:"LISA",kod:"SELA4158",firma:"ANM AUTOMOBILE SDN BHD"},
+{id:20,prog:"DAD",reg:"01DAD24F1011",nama:"IZZAT SYAFIQ BIN AHMAD SHAHRIZAN",status:"LISA",kod:"PERA4552",firma:"AZ AUTO PRO SDN BHD"},
+{id:21,prog:"DAD",reg:"01DAD24F1012",nama:"SHEEHAAN VAEL SHUN MUGAVAEL",status:"LISA",kod:"",firma:""},
+{id:22,prog:"DAD",reg:"01DAD24F1014",nama:"MUHAMMAD HAFIY HAIZI BIN ABDULLAH",status:"LISA",kod:"",firma:""},
+{id:23,prog:"DAD",reg:"01DAD24F1016",nama:"WAN ABDUL HAYY MUSTAQEEM BIN WAN LOKMAN",status:"LISA",kod:"SELA4126",firma:"KL PRIMA ENGINEERS SDN BHD"},
+{id:24,prog:"DAD",reg:"01DAD24F1017",nama:"MUHAMMAD HAMZI IFWAT BIN MOHD ARSHAD",status:"LISA",kod:"PERA4866",firma:"N.T. AUTO SERVICE SDN BHD"},
+{id:25,prog:"DAD",reg:"01DAD24F1018",nama:"AFIQ BIN HISHAM",status:"LISA",kod:"PERL0132",firma:"NASR UTARA AUTOMATIF SDN. BHD."},
+{id:26,prog:"DAD",reg:"01DAD24F1019",nama:"SYED ADAM MUHAIMIN BIN SYED AMIR",status:"LISA",kod:"SELA4064",firma:"PUSAT SERVIS & TRANSMISI DENGKIL"},
+{id:27,prog:"DAD",reg:"01DAD24F1020",nama:"MUHAMMAD AKHTAR BIN SAMSULBAHARI",status:"LISA",kod:"",firma:""},
+{id:28,prog:"DAD",reg:"01DAD24F1021",nama:"FAZDLI ISKANDAR BIN FAIZAN HELMY",status:"LISA",kod:"PULA1456",firma:"GREATECH INTEGRATION (M) SDN BHD (BDR CASSIA)"},
+{id:29,prog:"DAD",reg:"01DAD24F1026",nama:"LUQMAN HAKIM DZOEREEN BIN MOHD ZAFIRUDIN",status:"LISA",kod:"KUAL0749",firma:"BAKATEAM SDN BHD"},
+{id:30,prog:"DAD",reg:"01DAD24F1027",nama:"AMAR RAFIQUE BIN RIZAL TAUFIQUE",status:"LISA",kod:"KUAL1993",firma:"AUTODEUTSCH KUALA LUMPUR"},
+{id:31,prog:"DAD",reg:"01DAD24F1028",nama:"GANESWARAN SARAVANAN",status:"LISA",kod:"",firma:""},
+{id:32,prog:"DAD",reg:"01DAD24F1029",nama:"MOHAMAD IKMAL BIN IBRAHIM",status:"LISA",kod:"PERA5295",firma:"RDR GARAGE"},
+{id:33,prog:"DAD",reg:"01DAD24F1030",nama:"PUTRA NAUFAL AL HAKIM BIN MOHD RIZAL",status:"LISA",kod:"PULA0693",firma:"SARINANI MOTORS SDN BHD (PERODUA SALES & SERVICES)"},
+{id:34,prog:"DAD",reg:"01DAD24F1031",nama:"MUHAMMAD ALI IMRAN BIN SAMSIR",status:"LISA",kod:"SELA4040",firma:"ZAMAHAN SDN BHD"},
+{id:35,prog:"DAD",reg:"01DAD24F1032",nama:"WOON TUCK FOO",status:"LISA",kod:"PERA5568",firma:"TIANG HOOI AUTOMOBILE SDN BHD"},
+{id:36,prog:"DAD",reg:"01DAD24F1033",nama:"MUHAMMAD IRFAN ZAFRAN BIN MAT WAI",status:"LISA",kod:"SELA4041",firma:"EB INOVATIF SDN BHD"},
+{id:37,prog:"DAD",reg:"01DAD24F1035",nama:"THEVA SRIANANTH A/L TAMIL SELVAN",status:"PELAJAR",kod:"",firma:""},
+{id:38,prog:"DAD",reg:"01DAD24F1036",nama:"MUHAMMAD HAZIQ IQRAM BIN ABDULLAH",status:"LISA",kod:"JOHO1249",firma:"WANG LOO MOTOR SDN BHD (KOTA TINGGI)"},
+{id:39,prog:"DAD",reg:"01DAD24F1037",nama:"MUHAMMAD ARIQ IRFAN BIN RAHIMAN",status:"LISA",kod:"SELA2076",firma:"GLOBAL AMITY SDN BHD (BANGI)"},
+{id:40,prog:"DAD",reg:"01DAD24F1038",nama:"MUHAMMAD AIDID BIN NADZARI",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:41,prog:"DAD",reg:"01DAD24F1039",nama:"MUHAMMAD NURHAKIM BIN BAHARUDIN",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:42,prog:"DAD",reg:"01DAD24F1040",nama:"MOHAMAD SYUKRI BIN MOHD YUSUF",status:"LISA",kod:"",firma:""},
+{id:43,prog:"DAD",reg:"01DAD24F1041",nama:"ADIF FARHAN BIN HAMIZI",status:"LISA",kod:"",firma:""},
+{id:44,prog:"DAD",reg:"01DAD24F1043",nama:"MUHAMMAD DANIAL HAKIM MOHD ARIFF",status:"LISA",kod:"",firma:""},
+{id:45,prog:"DAD",reg:"01DAD24F1044",nama:"AIMAN NAUFAL BIN AHMAD FAZLAN",status:"LISA",kod:"",firma:""},
+{id:46,prog:"DAD",reg:"01DAD24F1045",nama:"MUHAMMAD AFDHAL BIN AZIZAN",status:"LISA",kod:"",firma:""},
+{id:47,prog:"DAD",reg:"01DAD24F1046",nama:"MUHAMMAD HAZIQ HAZIM BIN MANSOR",status:"LISA",kod:"TERE0310",firma:"PERODUA SEPAKAT USAHA DAYA SDN BHD JALAN GONG BADAK"},
+{id:48,prog:"DAD",reg:"01DAD24F1048",nama:"MUHAMMAD FITRI HAMIZAN BIN SAGIMAN",status:"LISA",kod:"",firma:""},
+{id:49,prog:"DAD",reg:"01DAD24F1049",nama:"SUFI ADLI TEE BIN SYAHNAZ TEE",status:"LISA",kod:"KUAL1937",firma:"SCHLUMBERGER WTA (M) SDN BHD (CONLAY)"},
+{id:50,prog:"DAD",reg:"01DAD24F1050",nama:"MOHAMMAD NAUFAL BIN MOHAMMAD HARIS",status:"LISA",kod:"",firma:""},
+{id:51,prog:"DAD",reg:"01DAD24F1051",nama:"ASHMAN DANIEL BIN SHUHAIZA",status:"LISA",kod:"SELA0508",firma:"PERODUA SALES SDN BHD"},
+{id:52,prog:"DAD",reg:"01DAD24F1052",nama:"MUHAMMAD AMMAR MIRZA BIN MOHD ROZANI",status:"LISA",kod:"PAHA0704",firma:"FOKUS TIMUR SDN BHD"},
+{id:53,prog:"DAD",reg:"01DAD24F1053",nama:"MUHAMMAD AIZUDDIN BIN MOHAMED JALIL",status:"LISA",kod:"PAHA0285",firma:"MACINDA AUTO SDN BHD"},
+{id:54,prog:"DAD",reg:"01DAD24F1054",nama:"MUHAMMAD IMAN HAIKAL BIN MOHD SHAHBUDIN",status:"LISA",kod:"KEDA0533",firma:"JOHAN BEST SDN BHD"},
+{id:55,prog:"DAD",reg:"01DAD24F1056",nama:"MUHAMMAD IZWAN AKMAL BIN MOHD HAZIAN",status:"LISA",kod:"PULA1456",firma:"GREATECH INTEGRATION (M) SDN BHD (BDR CASSIA)"},
+{id:56,prog:"DAD",reg:"01DAD24F1057",nama:"MUHAMMAD ARRIZQ DZAKWAN BIN ZOLISAHAPZAN",status:"LISA",kod:"KEDA0743",firma:"MERCU USAHA AUTO SERVIS SDN BHD"},
+{id:57,prog:"DAD",reg:"01DAD24F1058",nama:"AHMAD LUTFI SYAHMI BIN AZAHAR",status:"LISA",kod:"",firma:""},
+{id:58,prog:"DAD",reg:"01DAD24F1059",nama:"MUHAMMAD FAREEZ IQMAL BIN MOHD SULONG",status:"LISA",kod:"NEGE0096",firma:"SKF BEARING INDUSTRIES (M) SDN BHD"},
+{id:59,prog:"DAD",reg:"01DAD24F1060",nama:"SHEKH MOHAMMAD AL-AMIN BIN SHEKH JULHAS",status:"LISA",kod:"",firma:""},
+{id:60,prog:"DAD",reg:"01DAD24F1061",nama:"MOHAMAD KHAIRUL AMIER BIN JOHAR",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:61,prog:"DAD",reg:"01DAD24F1062",nama:"ZAHRUL NASRAN BIN MOHD NASROL",status:"LISA",kod:"SELA4044",firma:"SHARED AUTO CARS SDN BHD"},
+{id:62,prog:"DAD",reg:"01DAD24F1063",nama:"SHATHIGAN A/L MATHIYAZAGAN",status:"LISA",kod:"",firma:""},
+{id:63,prog:"DAD",reg:"01DAD24F1064",nama:"MUHAMMAD MIFZAL HAKIMI BIN MOHD ALFADHIL",status:"LISA",kod:"",firma:""},
+{id:64,prog:"DAD",reg:"01DAD24F1065",nama:"MUHAMMAD TAUFIQ BIN MOHD ISA",status:"LISA",kod:"KEDA1206",firma:"KULIM TOPWHEELS (ALOR SETAR) SDN BHD"},
+{id:65,prog:"DAD",reg:"01DAD24F1066",nama:"SAIFUL SALLAHUDDIN NAJEEH BIN SAIFUL ADLI",status:"LISA",kod:"",firma:""},
+{id:66,prog:"DAD",reg:"01DAD24F1068",nama:"MUHAMMAD HAIQAL HARRIS BIN RASHID",status:"LISA",kod:"",firma:""},
+{id:67,prog:"DAD",reg:"01DAD24F1069",nama:"DANISH IRFAN BIN SHARLI HASLIZAM",status:"LISA",kod:"SELA2076",firma:"GLOBAL AMITY SDN BHD (BANGI)"},
+{id:68,prog:"DAD",reg:"01DAD24F1070",nama:"ADNUDHCHA A/L EDAP",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:69,prog:"DAD",reg:"01DAD24F1071",nama:"MUHAMMAD ISKANDAR BIN HAIZUL",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:70,prog:"DAD",reg:"01DAD24F1072",nama:"MUHAMMAD IRFAN BIN MAHMOOD",status:"LISA",kod:"JOHO1258",firma:"CONSOMAC SDN BHD"},
+{id:71,prog:"DAD",reg:"01DAD24F1074",nama:"MUHAMMAD MURSHIDI BIN ABIDIN",status:"LISA",kod:"KELA0881",firma:"CRESTMAX AUTO (KB) SDN BHD"},
+{id:72,prog:"DAD",reg:"01DAD24F1075",nama:"SUTHERSAN A/L SANGARAN",status:"LISA",kod:"",firma:""},
+{id:73,prog:"DAD",reg:"01DAD24F1076",nama:"MOHAMMAD SHAMIL BIN SAMSUDDIN",status:"LISA",kod:"KEDA0533",firma:"JOHAN BEST SDN BHD"},
+{id:74,prog:"DAD",reg:"01DAD24F1077",nama:"MUHAMMAD FAKHRULRAZI BIN ABDUL AZIZ",status:"LISA",kod:"PERA4950",firma:"PCM IPOH MOTOR SDN BHD"},
+{id:75,prog:"DAD",reg:"01DAD24F1079",nama:"NAQIUDDIN DANISH",status:"LISA",kod:"KUAL2083",firma:"EC CAR & TYRE SERVICES (M) SDN BHD"},
+{id:76,prog:"DAD",reg:"01DAD24F1080",nama:"AMIR ZAKI BIN LOKMAN HAKIM",status:"LISA",kod:"PERA5487",firma:"OTOMOBIL MERIAH SDN BHD"},
+{id:77,prog:"DAD",reg:"01DAD24F1081",nama:"MUHAMMAD DANISH IRSYAD BIN AZMI",status:"LISA",kod:"",firma:""},
+{id:78,prog:"DAD",reg:"01DAD24F1082",nama:"MUHAMMAD AMJAD BIN ZAINAL",status:"LISA",kod:"SELA4109",firma:"ZAFRAN AUTOCENTRE SDN BHD"},
+{id:79,prog:"DAD",reg:"01DAD24F1083",nama:"DINESH A/L PONNARASAN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:80,prog:"DAD",reg:"01DAD24F1084",nama:"MUHAMMAD SYAHMI BIN AHMAD",status:"LISA",kod:"SELA3640",firma:"EVO MOBILITY SDN BHD"},
+{id:81,prog:"DAD",reg:"01DAD24F1085",nama:"YOU WEI SHENG",status:"LISA",kod:"PULA0490",firma:"SRM INTEGRATION (M) SDN BHD"},
+{id:82,prog:"DAD",reg:"01DAD24F1086",nama:"ABDUL HADI BIN KAMAROL-NIZAM",status:"LISA",kod:"SELA3866",firma:"JV AUTO RESOURCES (M) SDN BHD"},
+{id:83,prog:"DAD",reg:"01DAD24F1089",nama:"NAZREL BIN NORDIN",status:"LISA",kod:"SELA4148",firma:"MUN AUTO SDN BHD"},
+{id:84,prog:"DAD",reg:"01DAD24F1090",nama:"MUHAMMAD DURRANI BIN SHAIKH MUSTAFA",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:85,prog:"DAD",reg:"01DAD24F1092",nama:"MUHAMMAD HAIKAL BIN SHARUL AZLAN",status:"LISA",kod:"PERA3163",firma:"JAMIL AUTO SERVICE"},
+{id:86,prog:"DAD",reg:"01DAD24F1093",nama:"MUHAMMAD AMIRUL AFIQ BIN MOHD ANSOR",status:"LISA",kod:"JOHO1259",firma:"ANZ TYRE AND SERVICES CENTRE"},
+{id:87,prog:"DAD",reg:"01DAD24F1094",nama:"WAN MUHAMMAD AMIR AMSYAR BIN WAN HAWARI",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:88,prog:"DAD",reg:"01DAD24F1095",nama:"VISHALAN A/L M.MEGANATHAN",status:"LISA",kod:"",firma:""},
+{id:89,prog:"DAD",reg:"01DAD24F1096",nama:"MUHAMMAD ADLAN BIN ZUL FAKHRI",status:"LISA",kod:"",firma:""},
+{id:90,prog:"DAD",reg:"01DAD24F1098",nama:"MUHAMMAD FITRI HAKIMI BIN MOHD SUKARNI",status:"LISA",kod:"",firma:""},
+{id:91,prog:"DAD",reg:"01DAD24F1099",nama:"AHMAD AFEEZRUL BIN AHMAD",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:92,prog:"DAD",reg:"01DAD24F1100",nama:"ADAM IRFAN BIN AZAHAR",status:"LISA",kod:"PULA1464",firma:"SARINANI MOTORS SDN. BHD. (PERODUA BATU KAWAN)"},
+{id:93,prog:"DAD",reg:"01DAD24F1101",nama:"ARIEL ASHLA BIN ASHRAF",status:"LISA",kod:"SELA2076",firma:"GLOBAL AMITY SDN BHD (BANGI)"},
+{id:94,prog:"DAD",reg:"01DAD24F1102",nama:"MUHAMMAD HAZIM BIN ISZAHAB",status:"LISA",kod:"",firma:""},
+{id:95,prog:"DAD",reg:"01DAD24F1104",nama:"MUHAMMAD IRFAN SYAFIQ BIN NOR AZWAN",status:"LISA",kod:"",firma:""},
+{id:96,prog:"DAD",reg:"01DAD24F1105",nama:"SHAFIQ DIONY BIN MUHAMMAD AFIQ PATRICK",status:"LISA",kod:"",firma:""},
+{id:97,prog:"DAD",reg:"01DAD24F1106",nama:"JEREMIAH GILDAS A/L JERRIS",status:"LISA",kod:"PULA1462",firma:"LK DYNAMIC AUTO SOLUTION"},
+{id:98,prog:"DAD",reg:"01DAD24F1107",nama:"MUHAMMAD AZRUL BIN MOHD SOLEHIM",status:"LISA",kod:"KEDA1441",firma:"THREE S AUTO SERVICE"},
+{id:99,prog:"DAD",reg:"01DAD24F1108",nama:"THAVVANESH A/L THIRRUMMURTHY",status:"LISA",kod:"SELA4147",firma:"ACCORD AUTO SDN BHD"},
+{id:100,prog:"DAD",reg:"01DAD24F1109",nama:"MUHAMMAD FARIS BIN KAMARUL HISHAM",status:"LISA",kod:"KUAL1438",firma:"MERZ AUTO GARAGE SDN BHD"},
+{id:101,prog:"DAD",reg:"01DAD24F1112",nama:"YUGENESSHWARAN A/L BASKRAN",status:"LISA",kod:"",firma:""},
+{id:102,prog:"DAD",reg:"01DAD24F1113",nama:"MOHAMAD AQIL IZRY BIN MOHAMAD JOHAIRY",status:"LISA",kod:"",firma:""},
+{id:103,prog:"DAD",reg:"01DAD24F1114",nama:"IRFAN AZIM BIN NOR AZAM",status:"LISA",kod:"",firma:""},
+{id:104,prog:"DAD",reg:"01DAD24F1115",nama:"MUHAMMAD HAFIZUL BIN MASARUDIN",status:"LISA",kod:"PERA5448",firma:"G-MART TAIPING MOTOR SDN BHD"},
+{id:105,prog:"DAD",reg:"01DAD24F1116",nama:"MOHAMAD DANIAL ASYRAF BIN MOHAMAD NASIR",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:106,prog:"DAD",reg:"01DAD24F1117",nama:"THINESHWARAN A/L GOBAL SUNDRAM",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:107,prog:"DAD",reg:"01DAD24F1118",nama:"MUHAMMAD NUR AIMAN BIN MOHD YUSNIZAL",status:"LISA",kod:"",firma:""},
+{id:108,prog:"DAD",reg:"01DAD24F1119",nama:"MUHAMMAD NUR WAKI' BIN SAAIDIN",status:"PELAJAR (EXTEND)",kod:"PERA5596",firma:"WARNA BESTARI SDN. BHD. (KUALA KANGSAR BRANCH)"},
+{id:109,prog:"DAD",reg:"01DAD24F1121",nama:"MOHAMMAD TAQYUDDIN BIN ABDULLAH",status:"LISA",kod:"",firma:""},
+{id:110,prog:"DAD",reg:"01DAD24F1122",nama:"SHAH RAFIQ RAZULHAIRI BIN ABDUL RAAFI'",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:111,prog:"DAD",reg:"01DAD24F1123",nama:"NAZMIL HAKIMI BIN SHAMSUL NAZRI",status:"LISA",kod:"PERA5133",firma:"AG FAST SOLUTION"},
+{id:112,prog:"DAD",reg:"01DAD24F1124",nama:"AHMAD MUHIT BIN MOHD NASIH",status:"LISA",kod:"KELA0883",firma:"BYPRO AUTOSHOP"},
+{id:113,prog:"DAD",reg:"01DAD24F1125",nama:"WAN MUHAMMAD HAFIY BIN WAN AZIZ",status:"LISA",kod:"SELA4142",firma:"CYCLE & CARRIAGE BINTANG SDN. BHD."},
+{id:114,prog:"DAD",reg:"01DAD24F1126",nama:"NURUL ALYAA IZZATI BINTI MOHD REDWAN",status:"LISA",kod:"SELA4059",firma:"TAN CHONG EKSPRESS AUTO SERVIS (RAWANG)"},
+{id:115,prog:"DAD",reg:"01DAD24F1127",nama:"MUHAMMAD ASYRAF HAIQAL BIN AZMAN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:116,prog:"DAD",reg:"01DAD24F1128",nama:"MUHAMMAD IBRAHIM AARIF BIN ZUKIFLI",status:"LISA",kod:"",firma:""},
+{id:117,prog:"DAD",reg:"01DAD24F1129",nama:"MUHAMMAD HADI BIN AZMAN",status:"LISA",kod:"",firma:""},
+{id:118,prog:"DAD",reg:"01DAD24F1130",nama:"NURUL ELFI HELYANI BINTI MOHD HADZRI",status:"LISA",kod:"",firma:""},
+{id:119,prog:"DAD",reg:"01DAD24F1131",nama:"MUHAMMAD FAKHRUL ARIFFIN BIN MOHD FAZLI",status:"LISA",kod:"",firma:""},
+{id:120,prog:"DAD",reg:"01DAD24F1132",nama:"SANTHOSH A/L KUNALAN",status:"LISA",kod:"",firma:""},
+{id:121,prog:"DAD",reg:"01DAD24F1133",nama:"MUHAMMAD IMRAN BIN LUKMAN RAZI",status:"LISA",kod:"PERA5560",firma:"FIRASAT AUTO SDN BHD"},
+{id:122,prog:"DAD",reg:"01DAD24F1135",nama:"SITI NAJWA BINTI ABDUL MALEK",status:"LISA",kod:"SELA4000",firma:"AP ZENITH GLOBAL MANAGEMENT SDN BHD"},
+{id:123,prog:"DAD",reg:"01DAD24F1136",nama:"MUHAMMAD IDZHAM BIN MOKLIS",status:"LISA",kod:"SELA1785",firma:"PANGLIMA CITY MOTOR SDN BHD"},
+{id:124,prog:"DAD",reg:"01DAD24F1137",nama:"MUHAMMAD AMRU FAROUQI BIN FAZLI",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:125,prog:"DAD",reg:"01DAD24F1138",nama:"MUHAMMAD AQIL DARWISY BIN ADANAN",status:"LISA",kod:"",firma:""},
+{id:126,prog:"DAD",reg:"01DAD24F1139",nama:"MUHAMMAD IRFAN AZRI BIN MUHAMAD NAZRI",status:"LISA",kod:"SELA4099",firma:"MULTIPAC MOTOR SDN BHD"},
+{id:127,prog:"DAD",reg:"01DAD24F1141",nama:"MUHAMMAD AZIM BIN SARIMAN",status:"LISA",kod:"",firma:""},
+{id:128,prog:"DAD",reg:"01DAD24F1142",nama:"NIK MUHAMMAD NABIL WAFIY BIN NIK RUSMIN NURYADIN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:129,prog:"DAD",reg:"01DAD24F1143",nama:"AMMAR HAZIM BIN MOHAMAD SANI",status:"LISA",kod:"JOHO1253",firma:"AG AUTOWORLD (KLUANG) SDN. BHD."},
+{id:130,prog:"DAD",reg:"01DAD24F1145",nama:"MOHAMMAD REDZUAN AZIM BIN ABD RASHID",status:"LISA",kod:"PULA0682",firma:"PERSADA TEKNIK SDN BHD"},
+{id:131,prog:"DAD",reg:"01DAD24F1146",nama:"WAN THAQIF AMSYAR BIN WAN MOHAMMAD HISHAM",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:132,prog:"DAD",reg:"01DAD24F1147",nama:"MUHAMMAD SHABIL BIN DZAIDI",status:"LISA",kod:"PERA5133",firma:"AG FAST SOLUTION"},
+{id:133,prog:"DAD",reg:"01DAD24F1148",nama:"TARISHAAN A/L ELANGO",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:134,prog:"DAD",reg:"01DAD24F1149",nama:"MUHAMMAD ZAKRUL IMAN BIN MOHAMAD ZAKI",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:135,prog:"DAD",reg:"01DAD24F1150",nama:"MUHAMMAD ZAHRIN MUHAIMIN BIN MOHD ROOZEE",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+// ── DEM (47) ──
+{id:136,prog:"DEM",reg:"01DEM23F1013",nama:"MUHAMMAD NAUFAL NAZHAN BIN MOHD AZHAN",status:"LISA (TANGGUH LI)",kod:"",firma:""},
+{id:137,prog:"DEM",reg:"01DEM23F1024",nama:"MUHAMMAD AMIR SOBIRIN BIN HARIZAN",status:"LISA",kod:"",firma:""},
+{id:138,prog:"DEM",reg:"01DEM23F1029",nama:"SHAHRIN NAZMI BIN SHAHRULNIZAM",status:"LISA",kod:"KEDA1098",firma:"NANDS (M) SDN BHD"},
+{id:139,prog:"DEM",reg:"01DEM24F1005",nama:"TAM YU BIN",status:"LISA",kod:"",firma:""},
+{id:140,prog:"DEM",reg:"01DEM24F1007",nama:"NOR ATILIA NAJWA BINTI MD ZAMBRI",status:"LISA",kod:"PULA1443",firma:"MDS ADVANCE SDN. BHD."},
+{id:141,prog:"DEM",reg:"01DEM24F1008",nama:"MUHAMMAD DANISH BIN SALEEM",status:"LISA",kod:"KEDA0246",firma:"COMPART SYSTEMS TECHNOLOGIES (MALAYSIA) SDN BHD"},
+{id:142,prog:"DEM",reg:"01DEM24F1009",nama:"JIVEAN A/L RAVI KUMAR",status:"LISA",kod:"PULA1445",firma:"SEASON MALAYSIA MANUFACTURING SDN BHD"},
+{id:143,prog:"DEM",reg:"01DEM24F1010",nama:"NURSYAZWANI BINTI SHAHARIN",status:"LISA",kod:"",firma:""},
+{id:144,prog:"DEM",reg:"01DEM24F1011",nama:"MUHAMMAD AZRIN BIN ZAINAL",status:"LISA",kod:"PERA3680",firma:"MURATA ELECTRONICS (MALAYSIA) SDN BHD"},
+{id:145,prog:"DEM",reg:"01DEM24F1013",nama:"THARUNESAN A/L MAHATHAVAN",status:"LISA",kod:"SELA4133",firma:"ORIEUS ELECTRONICS (M) SDN BHD"},
+{id:146,prog:"DEM",reg:"01DEM24F1014",nama:"MUHAMMAD HAREZ HAIKAL BIN MOHD SALEHIN",status:"LISA",kod:"",firma:""},
+{id:147,prog:"DEM",reg:"01DEM24F1015",nama:"AIESYA FATIHAH BINTI ASROLRIZAL",status:"LISA",kod:"PULA1443",firma:"MDS ADVANCE SDN. BHD."},
+{id:148,prog:"DEM",reg:"01DEM24F1016",nama:"IRDINA SYARIFA BINTI NOR AZLAN",status:"LISA",kod:"PULA1443",firma:"MDS ADVANCE SDN. BHD."},
+{id:149,prog:"DEM",reg:"01DEM24F1017",nama:"LAY ZHI XUAN",status:"LISA",kod:"PULA1437",firma:"GLOBALFOUNDRIES MALAYSIA (PENANG AIRPORT)"},
+{id:150,prog:"DEM",reg:"01DEM24F1018",nama:"AMIRUL ADIB BIN AZMI",status:"LISA",kod:"",firma:""},
+{id:151,prog:"DEM",reg:"01DEM24F1019",nama:"LEYVIRNAASH A/L THIRUKUMAR",status:"LISA",kod:"",firma:""},
+{id:152,prog:"DEM",reg:"01DEM24F1020",nama:"MUHAMMAD NAJWAN HAKIMI BIN KAMAROL ZAMAN",status:"LISA",kod:"SELA4073",firma:"JAYA NETS SDN BHD"},
+{id:153,prog:"DEM",reg:"01DEM24F1021",nama:"NURIZZMAZATUL NUWAIRAH BINTI MAT NAYAN",status:"LISA",kod:"PULA1443",firma:"MDS ADVANCE SDN. BHD."},
+{id:154,prog:"DEM",reg:"01DEM24F1022",nama:"AMIRUL MUKMININ BIN JUWANDYAKBAR",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:155,prog:"DEM",reg:"01DEM24F1023",nama:"ROZIEYANA AZWA BINTI ROZALI",status:"LISA",kod:"PULA1443",firma:"MDS ADVANCE SDN. BHD."},
+{id:156,prog:"DEM",reg:"01DEM24F1024",nama:"MUHAMMAD SYAZWAN BIN MUSTAFA KAMAL",status:"LISA",kod:"PERA0894",firma:"UNISEM (M) SDN BHD"},
+{id:157,prog:"DEM",reg:"01DEM24F1025",nama:"MUHAMMAD AKMAL BIN ABDUL MALIK",status:"LISA",kod:"PULA1443",firma:"MDS ADVANCE SDN. BHD."},
+{id:158,prog:"DEM",reg:"01DEM24F1027",nama:"SHASHIN A/L HEMAN KUMAR",status:"LISA",kod:"PULA1457",firma:"ABW TECHNOLOGIES SDN BHD"},
+{id:159,prog:"DEM",reg:"01DEM24F1028",nama:"BATRISYIA BINTI AYOB",status:"LISA",kod:"",firma:""},
+{id:160,prog:"DEM",reg:"01DEM24F1029",nama:"SIVA SRIVATSAA A/L JAGATH GURU",status:"LISA",kod:"SELA4135",firma:"KOZATO KIZAI (M) SDN BHD"},
+{id:161,prog:"DEM",reg:"01DEM24F1031",nama:"SYAZWAN JAFNI BIN KHAIRUL ANUAR",status:"LISA",kod:"PULA0341",firma:"PLEXUS MANUFACTURING SDN BHD"},
+{id:162,prog:"DEM",reg:"01DEM24F1032",nama:"MUHAMMAD DANIAL HAKIM BIN MOHAMAD RIZAL",status:"LISA",kod:"",firma:""},
+{id:163,prog:"DEM",reg:"01DEM24F1033",nama:"DARRMESHWARAN A/L S RAJARAMA",status:"LISA",kod:"PULA1233",firma:"TOSHIBA ELEVATOR MANUFACTURING ASIA SDN BHD"},
+{id:164,prog:"DEM",reg:"01DEM24F1034",nama:"DHANES RAJ A/L MUTHU",status:"LISA",kod:"SELA4133",firma:"ORIEUS ELECTRONICS (M) SDN BHD"},
+{id:165,prog:"DEM",reg:"01DEM24F1035",nama:"MOHAMAD FARIS HAKIMI BIN MOHAMAD YUSRI",status:"LISA",kod:"PULA1096",firma:"SE CONTROL SDN BHD"},
+{id:166,prog:"DEM",reg:"01DEM24F1036",nama:"HAZIM IFWAT BIN HARIS",status:"LISA",kod:"MELA0322",firma:"ATX SEMICONDUCTOR (MELAKA) SDN. BHD."},
+{id:167,prog:"DEM",reg:"01DEM24F1037",nama:"DANISH BIN AHMAD SHARIFUDIN @ RUDY",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:168,prog:"DEM",reg:"01DEM24F1038",nama:"DINESH NAIDU A/L RAVINTHIREN",status:"LISA",kod:"PERA4285",firma:"SCI FIRE SERVICE MASTER SDN BHD"},
+{id:169,prog:"DEM",reg:"01DEM24F1039",nama:"MUHAMMAD HARITH HAZIQ BIN AZHAR",status:"LISA",kod:"",firma:""},
+{id:170,prog:"DEM",reg:"01DEM24F1040",nama:"LINGESVANENRAJ A/L S.RAJENDRAN",status:"LISA",kod:"",firma:""},
+{id:171,prog:"DEM",reg:"01DEM24F1041",nama:"MUHAMMAD SYAMIL BIN MAT FUAAD",status:"LISA",kod:"",firma:""},
+{id:172,prog:"DEM",reg:"01DEM24F1042",nama:"AHMAD DANIAL ADHAM BIN AHMAD NAZROL",status:"LISA",kod:"",firma:""},
+{id:173,prog:"DEM",reg:"01DEM24F1043",nama:"ROOBANRAJ A/L N.THUMBIKKAINATHAN",status:"LISA",kod:"PERA1130",firma:"CARSEM (M) SDN BHD S-SITE (JELAPANG)"},
+{id:174,prog:"DEM",reg:"01DEM24F1044",nama:"ROSHAN RAO TIYAGU",status:"LISA",kod:"",firma:""},
+{id:175,prog:"DEM",reg:"01DEM24F1045",nama:"MUHAMMAD AZRIQ AQIL BIN AZMAN",status:"LISA",kod:"",firma:""},
+{id:176,prog:"DEM",reg:"01DEM24F1046",nama:"MUHAMMAD SHAKEEL BIN AJASS",status:"LISA",kod:"PERA0894",firma:"UNISEM (M) SDN BHD"},
+{id:177,prog:"DEM",reg:"01DEM24F1047",nama:"THEEWANYA A/P RAJASEGARAN",status:"LISA",kod:"PULA1463",firma:"ADVANTEK MALAYSIA SDN. BHD."},
+{id:178,prog:"DEM",reg:"01DEM24F1048",nama:"SARVESHIEN A/L PREM",status:"LISA",kod:"",firma:""},
+{id:179,prog:"DEM",reg:"01DEM24F1050",nama:"FOO TUN HONG",status:"LISA",kod:"",firma:""},
+{id:180,prog:"DEM",reg:"01DEM24F1051",nama:"AIFAN BIN ANUAR",status:"LISA",kod:"KUAL2072",firma:"MALAYSIAN CHINESE ASSOCIATION (HQ)"},
+{id:181,prog:"DEM",reg:"01DEM24F1052",nama:"THIRU KUMARAN A/L SARAVANA KUMAR",status:"LISA",kod:"",firma:""},
+{id:182,prog:"DEM",reg:"01DEM24F1053",nama:"KAYATHIRIE A/P KUMANAN",status:"LISA",kod:"SELA1110",firma:"PANASONIC INDUSTRIAL DEVICES MALAYSIA SDN BHD"},
+// ── DKM (138) ──
+{id:183,prog:"DKM",reg:"01DKM23F2011",nama:"MUHAMMAD AQIL SYAHMI BIN SHAHARUDDIN",status:"LISA",kod:"PERA5604",firma:"LIFTECH ENGINEERING (IPOH) SDN. BHD."},
+{id:184,prog:"DKM",reg:"01DKM24F1002",nama:"MUHAMMAD AFIF ZULHAZIQ BIN ZULHISHAM",status:"LISA",kod:"PERA2983",firma:"JABATAN KERJAYA NEGERI PERAK CAWANGAN KEJURUTERAAN MEKANIKAL"},
+{id:185,prog:"DKM",reg:"01DKM24F1003",nama:"ADAM HARITH BIN CHE AZMAN",status:"LISA",kod:"PULA1041",firma:"ASHRAE SDN. BHD."},
+{id:186,prog:"DKM",reg:"01DKM24F1004",nama:"AHMAD ARIFF NAFIZI BIN MOHD NASIR",status:"LISA",kod:"PERA5292",firma:"NB AUTO GARAGE (M) SDN BHD"},
+{id:187,prog:"DKM",reg:"01DKM24F1005",nama:"MUHAMMAD IRFAN BIN MOHD IZWAN",status:"LISA",kod:"KEDA0424",firma:"ENTEGRIS (MALAYSIA) SDN.BHD"},
+{id:188,prog:"DKM",reg:"01DKM24F1006",nama:"MUHAMMAD HAZIM BIN ISMAIL",status:"LISA",kod:"PERA5121",firma:"HOVID BHD (CHEMOR)"},
+{id:189,prog:"DKM",reg:"01DKM24F1007",nama:"NURIDDA BINTI ZAINUDIN",status:"LISA",kod:"KEDA0030",firma:"BCM ELECTRONICS CORPORATIONS S.BHD"},
+{id:190,prog:"DKM",reg:"01DKM24F1009",nama:"PUTERA AMIR ISMAIL BIN MOHD FAUZI",status:"LISA",kod:"PERA1563",firma:"MALAKOFF CORPORATION BERHAD"},
+{id:191,prog:"DKM",reg:"01DKM24F1010",nama:"MUHAMMAD HAZIM BIN RAMLI",status:"LISA",kod:"",firma:""},
+{id:192,prog:"DKM",reg:"01DKM24F1011",nama:"HAIQAL FARIHIN BIN FAIZUL",status:"LISA",kod:"PULA1450",firma:"NEWTOOL PRO SDN BHD"},
+{id:193,prog:"DKM",reg:"01DKM24F1012",nama:"MUHAMMAD ILIYAS HAZIM BIN SUHAIMI",status:"LISA",kod:"",firma:""},
+{id:194,prog:"DKM",reg:"01DKM24F1013",nama:"MUHAMMAD AIMAN ZAKWAN BIN NORZAIDI",status:"LISA",kod:"",firma:""},
+{id:195,prog:"DKM",reg:"01DKM24F1014",nama:"ABDULLAH AIMAN BIN ABD AZIZ",status:"LISA",kod:"",firma:""},
+{id:196,prog:"DKM",reg:"01DKM24F1015",nama:"MUHAMMAD DANISH ZAFRAN BIN KHAIRUL ANUAR",status:"LISA",kod:"PERA5572",firma:"KENEP RESOURCES (ASIA) SDN BHD"},
+{id:197,prog:"DKM",reg:"01DKM24F1016",nama:"RAFIQ REDZA BIN ZAHARUDIN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:198,prog:"DKM",reg:"01DKM24F1017",nama:"MUHAMMAD AL-HAKIM BIN MUHAMMAD ROZI",status:"LISA",kod:"NEGE0537",firma:"DOU YEE MANUFACTURING SDN BHD"},
+{id:199,prog:"DKM",reg:"01DKM24F1018",nama:"NAJAMUDDIN BIN MOHD RIDZUAN",status:"LISA",kod:"",firma:""},
+{id:200,prog:"DKM",reg:"01DKM24F1019",nama:"AZZAM AMJAD BIN MOHD KHALID",status:"LISA",kod:"",firma:""},
+{id:201,prog:"DKM",reg:"01DKM24F1020",nama:"MUHAMMAD HAZIQ BIN ASWADI",status:"LISA",kod:"",firma:""},
+{id:202,prog:"DKM",reg:"01DKM24F1021",nama:"KAVIRAJ A/L SANTHKUMAR",status:"LISA",kod:"JOHO1223",firma:"JABATAN KERJA RAYA (CAW. KEJURUTERAAN MEKANIKAL GLG PATAH)"},
+{id:203,prog:"DKM",reg:"01DKM24F1022",nama:"NARIUS A/L KASKARA",status:"LISA",kod:"",firma:""},
+{id:204,prog:"DKM",reg:"01DKM24F1023",nama:"MUHAMMAD FAKHRUL ADAM BIN MOHD ZAHIR",status:"LISA",kod:"KEDA1434",firma:"DXN INDUSTRIES (M) SDN. BHD."},
+{id:205,prog:"DKM",reg:"01DKM24F1025",nama:"NUR NAJIHA BINTI MUSTAFA KAMAL",status:"LISA",kod:"NEGE0463",firma:"RUFFNTUFF SDN BHD"},
+{id:206,prog:"DKM",reg:"01DKM24F1026",nama:"IMAN HAQIMI BIN AHMAD ISKANDAR",status:"LISA",kod:"",firma:""},
+{id:207,prog:"DKM",reg:"01DKM24F1027",nama:"NUR QISTINA BINTI MAHADZIR",status:"LISA",kod:"",firma:""},
+{id:208,prog:"DKM",reg:"01DKM24F1028",nama:"MUHAMMAD DANISH BIN MOHD FADLY",status:"LISA",kod:"KEDA0133",firma:"JABATAN PENDIDIKAN NEGERI KEDAH DARUL AMAN"},
+{id:209,prog:"DKM",reg:"01DKM24F1029",nama:"WAN ASHRAFF DANISH BIN WAN RIZMAN",status:"LISA",kod:"PULA1271",firma:"NEWTOOLS PRO SDN BHD"},
+{id:210,prog:"DKM",reg:"01DKM24F1030",nama:"MOHAMMAD SYABIL SAFWAN BIN RAZIF",status:"LISA",kod:"PULA1415",firma:"GLOBALFOUNDRIES MALAYSIA SDN BHD"},
+{id:211,prog:"DKM",reg:"01DKM24F1031",nama:"MIOR AHMAD AKRAM BIN MIOR AZLI",status:"LISA",kod:"PULA1456",firma:"GREATECH INTEGRATION (M) SDN BHD"},
+{id:212,prog:"DKM",reg:"01DKM24F1032",nama:"LUQMAN HAKIM BIN YUSOFF",status:"LISA",kod:"",firma:""},
+{id:213,prog:"DKM",reg:"01DKM24F1034",nama:"WAN RAFIQ MUKHRIZ BIN WAN ROZAIDI",status:"LISA",kod:"",firma:""},
+{id:214,prog:"DKM",reg:"01DKM24F1035",nama:"IZZAH NAJIHA BINTI ISMAIL",status:"LISA",kod:"",firma:""},
+{id:215,prog:"DKM",reg:"01DKM24F1036",nama:"NISHANT A/L PEETER PAL",status:"LISA",kod:"",firma:""},
+{id:216,prog:"DKM",reg:"01DKM24F1037",nama:"KHAIRUL AMIRIN BIN ZULKHAIRI",status:"LISA",kod:"KEDA0213",firma:"PERMINTEX FURUKAWA AUTOPARTS MALAYSIA SDN BHD (PFAM)"},
+{id:217,prog:"DKM",reg:"01DKM24F1039",nama:"MARISSA NADIAH BINTI MOHIB",status:"LISA",kod:"SELA4106",firma:"ZINCALU CASTING SDN. BHD."},
+{id:218,prog:"DKM",reg:"01DKM24F1040",nama:"NUR ATHIRAH NATASHA BINTI AHMAD KHUSHAIRY",status:"LISA",kod:"PERA0894",firma:"UNISEM (M) SDN BHD"},
+{id:219,prog:"DKM",reg:"01DKM24F1041",nama:"MUHAMMAD AJMAL BIN GHAZAIMI",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:220,prog:"DKM",reg:"01DKM24F1042",nama:"NUR AMIEZA NATASHA BINTI AFIZAN",status:"LISA",kod:"",firma:""},
+{id:221,prog:"DKM",reg:"01DKM24F1043",nama:"MUHAMMAD ADAM FAIZ BIN SHAHIDAN",status:"LISA",kod:"PULA1031",firma:"BENCHMARK ELECTRONICS (M) SDN. BHD."},
+{id:222,prog:"DKM",reg:"01DKM24F1044",nama:"SHATHESH A/L RAGU",status:"LISA",kod:"PERA5121",firma:"HOVID BHD (CHEMOR)"},
+{id:223,prog:"DKM",reg:"01DKM24F1045",nama:"LEE KATE YI",status:"LISA",kod:"PULA1461",firma:"TECAN CDMO SOLUTIONS PN SDN BHD"},
+{id:224,prog:"DKM",reg:"01DKM24F1046",nama:"MOHAMAD DANISH WAFRI WAHIDUDDIN BIN MOHAMAD FAHAME",status:"LISA",kod:"PULA1108",firma:"THREE C TECHNOVATION SDN BHD"},
+{id:225,prog:"DKM",reg:"01DKM24F1048",nama:"LAI CHING CHING",status:"LISA",kod:"PERA0894",firma:"UNISEM (M) SDN BHD"},
+{id:226,prog:"DKM",reg:"01DKM24F1049",nama:"FAREED MUQRY BIN MOHD JAAFAR",status:"LISA",kod:"",firma:""},
+{id:227,prog:"DKM",reg:"01DKM24F1050",nama:"MUHAMMAD IRZAT AIMIL BIN MOHD ROSFAIZAL",status:"LISA",kod:"SELA4145",firma:"MAJOR ENGINEERING SDN BHD"},
+{id:228,prog:"DKM",reg:"01DKM24F1051",nama:"MUHAMMAD AFIQ BIN ZULKIFLI",status:"LISA",kod:"SELA4134",firma:"BACTERIA FREE WATER ENGINEERING (M) SDN BHD"},
+{id:229,prog:"DKM",reg:"01DKM24F1052",nama:"TEE SZE QI",status:"LISA",kod:"",firma:""},
+{id:230,prog:"DKM",reg:"01DKM24F1053",nama:"NUR FAKHIRA NATASHA BINTI FAKHRURAZI",status:"LISA",kod:"SELA3619",firma:"SCHATTDECOR SDN BHD"},
+{id:231,prog:"DKM",reg:"01DKM24F1054",nama:"KAY AMAR FARIS BIN KAMARUDIN",status:"LISA",kod:"SELA4151",firma:"NSL PRECISION ENGINEERING SERVICE SDN BHD"},
+{id:232,prog:"DKM",reg:"01DKM24F1055",nama:"MUHAMMAD AIDIL FADLIN BIN MOHD YAZID",status:"LISA",kod:"NEGE0583",firma:"NEXPERIA MALAYSIA SDN. BHD."},
+{id:233,prog:"DKM",reg:"01DKM24F1056",nama:"MUHAMMAD NAZRIL RYAN BIN MOHD NAZAR",status:"LISA",kod:"NEGE0096",firma:"SKF BEARING INDUSTRIES (M) SDN BHD"},
+{id:234,prog:"DKM",reg:"01DKM24F1057",nama:"IMAN DANIAL BIN IDRUS",status:"LISA",kod:"",firma:""},
+{id:235,prog:"DKM",reg:"01DKM24F1058",nama:"MUHAMMAD DANIAL ADHAM BIN AYOB BULGANIN",status:"LISA",kod:"PERA5459",firma:"TM TECHNOLOGY SERVICES SDN. BHD. (JELAPANG)"},
+{id:236,prog:"DKM",reg:"01DKM24F1059",nama:"MUHAMMAD ARIF ZIKRI BIN SHAHRIN",status:"LISA",kod:"PULA1096",firma:"SE CONTROL SDN BHD"},
+{id:237,prog:"DKM",reg:"01DKM24F1060",nama:"AHMAD HAIQAL BIN JAMALI",status:"LISA",kod:"PULA1096",firma:"SE CONTROL SDN BHD"},
+{id:238,prog:"DKM",reg:"01DKM24F1061",nama:"NURUL ALYA AYUNI BINTI SHAHROM",status:"LISA",kod:"",firma:""},
+{id:239,prog:"DKM",reg:"01DKM24F1062",nama:"MOHAMAD IDZRAFF BIN MOHAMAD AFANDI",status:"LISA",kod:"",firma:""},
+{id:240,prog:"DKM",reg:"01DKM24F1063",nama:"MUHAMMAD AQIF HAFIY BIN MOHAMAD FADLI",status:"LISA",kod:"PERA2046",firma:"JABATAN KERJA RAYA DAERAH HULU PERAK (GERIK)"},
+{id:241,prog:"DKM",reg:"01DKM24F1064",nama:"MUHAMMAD IQMAL BIN AHMADI",status:"LISA",kod:"",firma:""},
+{id:242,prog:"DKM",reg:"01DKM24F1065",nama:"MUHAMMAD NABIL BIN AB LATIF",status:"LISA",kod:"",firma:""},
+{id:243,prog:"DKM",reg:"01DKM24F1066",nama:"MUHAMMAD HAZIM BIN AZHARAIN",status:"LISA",kod:"KEDA0852",firma:"SYARIKAT AIR DARUL AMAN SDN BHD"},
+{id:244,prog:"DKM",reg:"01DKM24F1067",nama:"NIK MUHRIZ DHAMIRI BIN NIK NOR ADLI",status:"LISA",kod:"",firma:""},
+{id:245,prog:"DKM",reg:"01DKM24F1068",nama:"MUHAMMAD RIFDI DANISH BIN ROSDI",status:"LISA",kod:"",firma:""},
+{id:246,prog:"DKM",reg:"01DKM24F1069",nama:"LIM SUEN CHEANG",status:"LISA",kod:"PULA1437",firma:"GLOBALFOUNDRIES MALAYSIA (PENANG AIRPORT)"},
+{id:247,prog:"DKM",reg:"01DKM24F1071",nama:"MUHAMMAD DANIEL ISKANDAR BIN CHE MOHD ALI",status:"LISA",kod:"PERA5226",firma:"LUMUT NAVAL SHIPYARD SDN BHD"},
+{id:248,prog:"DKM",reg:"01DKM24F1072",nama:"NUR AINNURIN AISHA BINTI MOHD ZAMZURI",status:"LISA",kod:"KEDA1445",firma:"ALTRA PRECISION SDN BHD"},
+{id:249,prog:"DKM",reg:"01DKM24F1073",nama:"AFLAH HADIF BIN SAIFULNIZAM",status:"LISA",kod:"",firma:""},
+{id:250,prog:"DKM",reg:"01DKM24F1074",nama:"TUSVINDREN A/L LOGANATHAN",status:"LISA",kod:"PERA5121",firma:"HOVID BHD (CHEMOR)"},
+{id:251,prog:"DKM",reg:"01DKM24F1075",nama:"LEE DE QUAN",status:"LISA",kod:"",firma:""},
+{id:252,prog:"DKM",reg:"01DKM24F1076",nama:"MUHAMMAD DANISH BIN AHMAD SHUKRI",status:"LISA",kod:"PERA5025",firma:"ZFM BUSINESS SDN BHD"},
+{id:253,prog:"DKM",reg:"01DKM24F1077",nama:"AIDA ZAHINSYAZANA BINTI AZMAN",status:"LISA",kod:"KELA0457",firma:"PERUNDING IMS"},
+{id:254,prog:"DKM",reg:"01DKM24F1078",nama:"MOHAMAD NAZRUL NASHAR SYAFIQ",status:"LISA",kod:"",firma:""},
+{id:255,prog:"DKM",reg:"01DKM24F1079",nama:"MUHAMMAD SUHAIL BIN SALAHUDIN AL MAKI",status:"LISA",kod:"",firma:""},
+{id:256,prog:"DKM",reg:"01DKM24F1080",nama:"TAARSHAN KUMAR A/L SILVER KUMAR",status:"LISA",kod:"",firma:""},
+{id:257,prog:"DKM",reg:"01DKM24F1081",nama:"AHMAD IQRAM SHAH BIN ZUKRI",status:"LISA",kod:"",firma:""},
+{id:258,prog:"DKM",reg:"01DKM24F1082",nama:"IRFAN ZAKI BIN ZULKIFLI",status:"LISA",kod:"SELA3729",firma:"KOSSAN LATEX INDUSTRIES (M) SDN BHD"},
+{id:259,prog:"DKM",reg:"01DKM24F1083",nama:"MUHAMMAD AMSYAR BIN MOHD SHOBRI",status:"LISA",kod:"PERA5616",firma:"LAYANG LAYANG AEROSPACE SDN BHD"},
+{id:260,prog:"DKM",reg:"01DKM24F1086",nama:"MUHAMMAD NAFIZ BIN MOHD.LOTFI",status:"LISA",kod:"KUAL1383",firma:"SINAR JERNIH SDN BHD"},
+{id:261,prog:"DKM",reg:"01DKM24F1087",nama:"MUHAMMAD AIMAN BIN ABDUL MUTALIB",status:"LISA",kod:"PERA5121",firma:"HOVID BHD (CHEMOR)"},
+{id:262,prog:"DKM",reg:"01DKM24F1088",nama:"NUR AINA NATRAH BINTI MOHAMAD KHAIRUDDIN",status:"LISA",kod:"PERA0521",firma:"BROMMA (MALAYSIA) SDN BHD"},
+{id:263,prog:"DKM",reg:"01DKM24F1089",nama:"NUR ALIAH BINTI ABD WAHAB",status:"LISA",kod:"SELA3690",firma:"BESI APAC SDN BHD (SHAH ALAM)"},
+{id:264,prog:"DKM",reg:"01DKM24F1090",nama:"UMIE LIYANA BINTI MUHAMMAD ASRI",status:"LISA",kod:"SELA4067",firma:"CENTRAL AUTO DISTRIBUTORS BHD"},
+{id:265,prog:"DKM",reg:"01DKM24F1091",nama:"FIRDINAZMI BIN MOHD YUSOF",status:"LISA",kod:"",firma:""},
+{id:266,prog:"DKM",reg:"01DKM24F1092",nama:"DINIE SYAZWAN BIN MUHD SYARIF",status:"LISA",kod:"PERA4993",firma:"INTEGRATUS ENERGY SERVICES SDN BHD"},
+{id:267,prog:"DKM",reg:"01DKM24F1094",nama:"SHARVINNAS A/L AYYAPPAN",status:"LISA",kod:"",firma:""},
+{id:268,prog:"DKM",reg:"01DKM24F1095",nama:"TEH LI CHIEN",status:"LISA",kod:"PULA1437",firma:"GLOBALFOUNDRIES MALAYSIA (PENANG AIRPORT)"},
+{id:269,prog:"DKM",reg:"01DKM24F1096",nama:"UMAR ABDUL AZIZ BIN ABDUL RASID",status:"LISA",kod:"PERA5072",firma:"AI MANJUNG ENTERPRISE"},
+{id:270,prog:"DKM",reg:"01DKM24F1097",nama:"NURUL KAMALIN MASTURA BINTI HASANUL ISYRAF",status:"LISA",kod:"PERA3758",firma:"MOTION Q TECHNOLOGY SDN BHD"},
+{id:271,prog:"DKM",reg:"01DKM24F1098",nama:"LIEW QI SHENG",status:"LISA",kod:"PERA3293",firma:"M.A.C.T. MACHINERY"},
+{id:272,prog:"DKM",reg:"01DKM24F1099",nama:"RAHMAH WANI BINTI IRWAN SYAH",status:"LISA",kod:"SELA3249",firma:"QES MECHATRONIC SDN BHD"},
+{id:273,prog:"DKM",reg:"01DKM24F1100",nama:"MUHAMMAD ISMA DANIAL BIN ISMAIL",status:"LISA",kod:"",firma:""},
+{id:274,prog:"DKM",reg:"01DKM24F1101",nama:"MUHAMMAD ISYRAF BIN CIK HARUN",status:"LISA",kod:"",firma:""},
+{id:275,prog:"DKM",reg:"01DKM24F1102",nama:"MUHAMMAD AIMAN AMAL BIN MOHD ASWAD",status:"LISA",kod:"KEDA0028",firma:"PERMINTEX FURUKAWA AUTOPARTS MALAYSIA SDN BHD (JENIANG)"},
+{id:276,prog:"DKM",reg:"01DKM24F1103",nama:"'AINUL NAHRAISHAH BINTI MOHD ILHAM",status:"LISA",kod:"SELA3248",firma:"MEGATARA SDN BHD"},
+{id:277,prog:"DKM",reg:"01DKM24F1105",nama:"LAW CHEE SEAN",status:"LISA",kod:"KELA0878",firma:"ROHM ELECTRONICS (MALAYSIA) SDN. BHD."},
+{id:278,prog:"DKM",reg:"01DKM24F1106",nama:"TON MITHALIN FAGHIRA BINTI TON BURHAN",status:"LISA",kod:"TERE0338",firma:"MECIP (M) SDN BHD"},
+{id:279,prog:"DKM",reg:"01DKM24F1107",nama:"MUHAMMAD KAMARUL AFIQ BIN KAMARUDIN",status:"LISA",kod:"",firma:""},
+{id:280,prog:"DKM",reg:"01DKM24F1108",nama:"MUHAMMAD ILMAN MUSYRIF BIN ZAHRULLAIL",status:"LISA",kod:"",firma:""},
+{id:281,prog:"DKM",reg:"01DKM24F1109",nama:"MUHAMMAD HAZIEQ FIKRI BIN HASSAN SHAZILI",status:"LISA",kod:"",firma:""},
+{id:282,prog:"DKM",reg:"01DKM24F1111",nama:"MUHAMMAD AIZAM HARIZ BIN ROZAIMI",status:"LISA",kod:"PERA5607",firma:"SAMUDRA LUMUT SDN BHD (DAMAR LAUT)"},
+{id:283,prog:"DKM",reg:"01DKM24F1112",nama:"MUHAMMAD IKRAM BIN MOHD RIDZUAN",status:"LISA",kod:"",firma:""},
+{id:284,prog:"DKM",reg:"01DKM24F1116",nama:"ROOSHEN A/L SARAVANAN",status:"LISA",kod:"SELA4133",firma:"ORIEUS ELECTRONICS (M) SDN BHD"},
+{id:285,prog:"DKM",reg:"01DKM24F1117",nama:"MUHAMMAD DANISH RAFFIQ BIN ABDULLAH",status:"LISA",kod:"PULA1271",firma:"NEWTOOLS PRO SDN BHD"},
+{id:286,prog:"DKM",reg:"01DKM24F1118",nama:"MUHAMMAD SYAUQI BIN SHAMSURI",status:"LISA",kod:"SELA4062",firma:"SAMSUNG C&T (KL) SDN BHD"},
+{id:287,prog:"DKM",reg:"01DKM24F1119",nama:"SITI ZUBAIDAH BINTI ABDULLAH",status:"LISA",kod:"PULA0913",firma:"CG GLOBAL PROFASTEX MANUFACTURING SDN BHD"},
+{id:288,prog:"DKM",reg:"01DKM24F1121",nama:"MUHAMMAD ARIF NAZMI BIN RAHIM",status:"LISA",kod:"PERA0175",firma:"MAJLIS PERBANDARAN TAIPING"},
+{id:289,prog:"DKM",reg:"01DKM24F1122",nama:"MUTHUKUMARAN A/L MARUDAPPAN",status:"LISA",kod:"",firma:""},
+{id:290,prog:"DKM",reg:"01DKM24F1123",nama:"SUTHARSANAN A/L RAMA MURTHY",status:"LISA",kod:"PERA5035",firma:"ISOLITE INSULATING FIREBRICK SDN BHD"},
+{id:291,prog:"DKM",reg:"01DKM24F1124",nama:"RAJA SYAHMI BIN RAJA MUHAMMAD SHAHRUL",status:"LISA",kod:"PERA0894",firma:"UNISEM (M) SDN BHD"},
+{id:292,prog:"DKM",reg:"01DKM24F1125",nama:"MUHAMMAD AFIFI IMRAN BIN ISHAK",status:"LISA",kod:"",firma:""},
+{id:293,prog:"DKM",reg:"01DKM24F1126",nama:"MOHAMAD ZUL FIKRI BIN MAT ZIZAN",status:"LISA",kod:"PERA5121",firma:"HOVID BHD (CHEMOR)"},
+{id:294,prog:"DKM",reg:"01DKM24F1128",nama:"CHANJEY A/L RAJAPANDIAN",status:"LISA",kod:"PERA2971",firma:"DINDINGS POULTRY PROCESSING SDN. BHD."},
+{id:295,prog:"DKM",reg:"01DKM24F1129",nama:"MUHAMMAD ADAM DANIEL BIN ISMETH AL HAFIZ JOSHUA",status:"LISA",kod:"MELA0326",firma:"NES SOLUTION & NETWORK SDN BHD"},
+{id:296,prog:"DKM",reg:"01DKM24F1130",nama:"NUR ADRIANA IMAN BINTI MOHD HARMAN",status:"LISA",kod:"MELA0327",firma:"ARMS SCAFFOLDING (M) SDN. BHD."},
+{id:297,prog:"DKM",reg:"01DKM24F1131",nama:"MUHAMMAD YASIR BIN MOHD SAIFULNIZAM",status:"LISA",kod:"",firma:""},
+{id:298,prog:"DKM",reg:"01DKM24F1132",nama:"MUHAMMAD SHAFIQ BIN MOHD ASRUL AFFINDY",status:"LISA",kod:"",firma:""},
+{id:299,prog:"DKM",reg:"01DKM24F1133",nama:"MUHAMMAD IRFAN ISKANDAR BIN MUHAMAD FAZLAN",status:"LISA",kod:"",firma:""},
+{id:300,prog:"DKM",reg:"01DKM24F1134",nama:"MUHAMMAD RAZIN BIN MOHAMAD ROHAIZAT",status:"LISA",kod:"SELA4143",firma:"AUTOMOTIVE INDUSTRIES SDN BHD (AISB) PLANT 2"},
+{id:301,prog:"DKM",reg:"01DKM24F1135",nama:"MUHAMMAD HAKIMI BIN BAHARI",status:"LISA",kod:"",firma:""},
+{id:302,prog:"DKM",reg:"01DKM24F1136",nama:"MOHAMAD FIRDAUS BIN SHAHRULNIZAM",status:"LISA",kod:"",firma:""},
+{id:303,prog:"DKM",reg:"01DKM24F1137",nama:"FATHUL MU'IN BIN MUHAMMAD TARMIZI",status:"LISA",kod:"",firma:""},
+{id:304,prog:"DKM",reg:"01DKM24F1138",nama:"MUHAMMAD FARHAN ASYRAF BIN AZIZAN",status:"LISA",kod:"PTJY0101",firma:"GAGASAN SENTRAL SDN BHD"},
+{id:305,prog:"DKM",reg:"01DKM24F1139",nama:"SUDDHARSZHAN A/L KUMARAN",status:"LISA",kod:"PULA0856",firma:"PENTAMASTER TECHNOLOGY (M) SDN BHD"},
+{id:306,prog:"DKM",reg:"01DKM24F1140",nama:"SITI NURSHAHIRA BINTI SHAHRIM",status:"LISA",kod:"",firma:""},
+{id:307,prog:"DKM",reg:"01DKM24F1141",nama:"NUR DAMIA IRDINA BINTI ZAINAL",status:"LISA",kod:"PULA1459",firma:"ULTRA CLEAN TECHNOLOGY (M) SDN BHD"},
+{id:308,prog:"DKM",reg:"01DKM24F1142",nama:"MUHAMMAD SYAFIQ ZULHUSNI BIN MOHD ZAINI",status:"LISA",kod:"",firma:""},
+{id:309,prog:"DKM",reg:"01DKM24F1143",nama:"MOHAMAD FADHLIL BAQI BIN MOHD KAMAL",status:"LISA",kod:"",firma:""},
+{id:310,prog:"DKM",reg:"01DKM24F1144",nama:"AMMAR BIN MOHD NASIR",status:"LISA",kod:"PERA0894",firma:"UNISEM (M) SDN BHD"},
+{id:311,prog:"DKM",reg:"01DKM24F1145",nama:"MUHAMMAD KHAIRUL IKHWAN BIN MOHD FAIRUS",status:"LISA",kod:"",firma:""},
+{id:312,prog:"DKM",reg:"01DKM24F1148",nama:"MOHAMAD DANIAL ASYHRAF BIN ISMAIL",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:313,prog:"DKM",reg:"01DKM24F1150",nama:"MUHAMMAD ADAM HAFIZ BIN MOHD JASNI",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:314,prog:"DKM",reg:"01DKM24F1152",nama:"KIRTHIKSUNTRAM A/L SOMASUNDRAM",status:"LISA",kod:"PERA1130",firma:"CARSEM (M) SDN BHD S-SITE (JELAPANG)"},
+{id:315,prog:"DKM",reg:"01DKM24F1153",nama:"MUHAMMAD ARIF RASYID BIN SAZMAN",status:"LISA",kod:"SELA4143",firma:"AUTOMOTIVE INDUSTRIES SDN BHD (AISB) PLANT 2"},
+{id:316,prog:"DKM",reg:"01DKM24F1154",nama:"MUHAMMAD HAZARUL HAZIMI BIN MOHD AFFANDIE",status:"LISA",kod:"SELA3555",firma:"WEILMAT SOLUTION (M) SDN BHD"},
+{id:317,prog:"DKM",reg:"01DKM24F1155",nama:"THINAATAYALAN A/L SHANMUGANATHAN",status:"LISA",kod:"PERA1130",firma:"CARSEM (M) SDN BHD S-SITE (JELAPANG)"},
+{id:318,prog:"DKM",reg:"01DKM24F1156",nama:"YUEGENDRAN A/L S.BALAKRISHNAN",status:"LISA",kod:"",firma:""},
+{id:319,prog:"DKM",reg:"01DKM24F1157",nama:"DEV RAJ A/L SIVANATHAN",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:320,prog:"DKM",reg:"01DKM24F1158",nama:"MUHAMMAD ZULHILMI BIN MOHD SHABUDDIN",status:"PELAJAR (TLISA)",kod:"",firma:""},
+// ── DPU (83) ──
+{id:321,prog:"DPU",reg:"01DPU22F2001",nama:"NUR HAIKAL HAZIQ BIN NOOR HISAM",status:"LISA",kod:"",firma:""},
+{id:322,prog:"DPU",reg:"01DPU23F1001",nama:"MUHAMMAD AIMAN BIN ZAKARIA",status:"LISA",kod:"",firma:""},
+{id:323,prog:"DPU",reg:"01DPU23F1011",nama:"MUHAMMAD ANAS NADZMI BIN MUHD NASIR",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:324,prog:"DPU",reg:"01DPU23F1040",nama:"NURUL ADLINA BINTI NOR AZMAN",status:"LISA",kod:"",firma:""},
+{id:325,prog:"DPU",reg:"01DPU23F1085",nama:"ARIF MUSTAQIM BIN OTHMAN",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:326,prog:"DPU",reg:"01DPU23F1086",nama:"ZAKWAN NURFARHAN BIN FRANSUAHADI",status:"PELAJAR (TLISA)",kod:"",firma:""},
+{id:327,prog:"DPU",reg:"01DPU23F2001",nama:"MUHAMMAD FAKRUL ILHAM BIN AMINUDIN",status:"LISA",kod:"KUAL2075",firma:"ECS FACILITY MANAGEMENT SDN BHD"},
+{id:328,prog:"DPU",reg:"01DPU23F2002",nama:"MUHAMMAD SYAMIL BIN MOHD SAFWAN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:329,prog:"DPU",reg:"01DPU23F2003",nama:"MUHAMMAD AFIQ BIN MOHAMAD JAMIL",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:330,prog:"DPU",reg:"01DPU23F2008",nama:"MOHAMAD ZULHELMI BIN ROSLAN",status:"LISA",kod:"",firma:""},
+{id:331,prog:"DPU",reg:"01DPU23F2012",nama:"MUHAMMAD DINIY DARWISY BIN ZAMRI",status:"LISA",kod:"",firma:""},
+{id:332,prog:"DPU",reg:"01DPU23F2017",nama:"MUHAMMAD IZWAN FIRDAUS BIN MD SAYUTI",status:"LISA (TANGGUH LI)",kod:"",firma:""},
+{id:333,prog:"DPU",reg:"01DPU23F2020",nama:"MUHAMMAD HAFIZUDDIN BIN MOHAMMAD",status:"LISA",kod:"",firma:""},
+{id:334,prog:"DPU",reg:"01DPU24F1001",nama:"MOHAMAD NAIM HAIKAL BIN ALIAS",status:"LISA",kod:"",firma:""},
+{id:335,prog:"DPU",reg:"01DPU24F1002",nama:"AMIRUL ASRAF BIN SARIJAN",status:"LISA",kod:"SELA3770",firma:"SCHINKELS TECHNIK SDN BHD"},
+{id:336,prog:"DPU",reg:"01DPU24F1003",nama:"MUHAMMAD KHAIRUL AZHAR BIN MOHD YUSOF",status:"LISA",kod:"KEDA1430",firma:"ALIF HM ENTERPRISE"},
+{id:337,prog:"DPU",reg:"01DPU24F1004",nama:"NUR FATIN HARIZAH BINTI MOHD JEFRI",status:"LISA",kod:"",firma:""},
+{id:338,prog:"DPU",reg:"01DPU24F1005",nama:"TENGKU MOHD ARIFFIN BIN TENGKU HARUN",status:"LISA",kod:"SELA4103",firma:"TSG EXPERT (M) SDN BHD"},
+{id:339,prog:"DPU",reg:"01DPU24F1006",nama:"MUHAMMAD HADIF BIN MOHD HASBLLAH",status:"LISA",kod:"PULA1426",firma:"BAROKAH AIRCOND & ELECTRICAL"},
+{id:340,prog:"DPU",reg:"01DPU24F1007",nama:"AINUL MARDIAH BINTI ZAHARUDIN",status:"LISA",kod:"SELA4050",firma:"MAYEKAWA (M) SDN BHD"},
+{id:341,prog:"DPU",reg:"01DPU24F1008",nama:"NUR INSYIRAH WAJIHAH BINTI WIRA TAMPATI",status:"LISA",kod:"KUAL0468",firma:"SHINRYO (MALAYSIA) SDN BHD"},
+{id:342,prog:"DPU",reg:"01DPU24F1009",nama:"MUHAMMAD ALIFF AMZAR BIN YUSRI",status:"LISA",kod:"SELA4091",firma:"TRANE MALAYSIA SALES & SERVICES SDN BHD (SHAH ALAM)"},
+{id:343,prog:"DPU",reg:"01DPU24F1010",nama:"NUR AMMAR SUFIAN BIN NOR ZAMANI",status:"LISA",kod:"SELA4050",firma:"MAYEKAWA (M) SDN BHD"},
+{id:344,prog:"DPU",reg:"01DPU24F1012",nama:"MUHAMMAD MUKHLIES FARHAN BIN NORA'ZIZI",status:"LISA",kod:"SELA4103",firma:"TSG EXPERT (M) SDN BHD"},
+{id:345,prog:"DPU",reg:"01DPU24F1014",nama:"DAMIAN AIDIL IRFAN BIN IRWAN TASHA",status:"LISA",kod:"SELA4048",firma:"VAN 4 ALL SDN BHD"},
+{id:346,prog:"DPU",reg:"01DPU24F1015",nama:"MUHAMMAD HAFIZUL IMAN BIN ZULKEFFLY",status:"LISA",kod:"MELA0324",firma:"SUI YUEN AIR CONDITIONING ENGINEERING SDN BHD"},
+{id:347,prog:"DPU",reg:"01DPU24F1018",nama:"MUHAMMAD HAZIQ IRFAN BIN MOHD NAZIP",status:"LISA",kod:"SELA4102",firma:"DARUL EHSAN FACILITIES MANAGEMENT SDN. BHD."},
+{id:348,prog:"DPU",reg:"01DPU24F1019",nama:"MUHAMMAD SYAMIM ZIMAM BIN ZAMZUN",status:"LISA",kod:"SELA4050",firma:"MAYEKAWA (M) SDN BHD"},
+{id:349,prog:"DPU",reg:"01DPU24F1021",nama:"MUHAMMAD ISKANDAR BIN JASMADEZE",status:"LISA",kod:"PULA1426",firma:"BAROKAH AIRCOND & ELECTRICAL"},
+{id:350,prog:"DPU",reg:"01DPU24F1022",nama:"NURIN ATIQAH BINTI ROSMAN",status:"LISA",kod:"KUAL2079",firma:"ZAZA AIRCOND ENTERPRISE"},
+{id:351,prog:"DPU",reg:"01DPU24F1026",nama:"MUHAMMAD HASIF AZFAR BIN SUPA'AT",status:"LISA",kod:"PERA5583",firma:"ME SERVICES"},
+{id:352,prog:"DPU",reg:"01DPU24F1027",nama:"MUHAMMAD FARIS HAZIQ BIN SHAHRIMAN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:353,prog:"DPU",reg:"01DPU24F1028",nama:"AHMAD ADIB DANIAL BIN AHMAD KAMAL",status:"LISA",kod:"SELA4050",firma:"MAYEKAWA (M) SDN BHD"},
+{id:354,prog:"DPU",reg:"01DPU24F1029",nama:"MUHAMMAD SYAHMIE FITRI BIN ABD. LATIF",status:"LISA",kod:"PULA1364",firma:"PERNIAGAAN OMIYAGE (USM TRANSKRIAN)"},
+{id:355,prog:"DPU",reg:"01DPU24F1030",nama:"NUR BAHIYAH BINTI YUSOFF",status:"PELAJAR (EXTEND)",kod:"PULA1460",firma:"HI TECH SKILL & ENGGINEERING"},
+{id:356,prog:"DPU",reg:"01DPU24F1031",nama:"MUHAMMAD AIMAN ZARIF BIN MOHAMAD KHAIRUL HAKIMIN",status:"LISA",kod:"KUAL2068",firma:"MIDEA SCOTT & ENGLISH ELECTRONICS SDN BHD"},
+{id:357,prog:"DPU",reg:"01DPU24F1032",nama:"MUHAMMAD HAZIQ SAFWAN BIN HISAM",status:"LISA",kod:"SELA3770",firma:"SCHINKELS TECHNIK SDN BHD"},
+{id:358,prog:"DPU",reg:"01DPU24F1033",nama:"AN-NUR UMMAIRA BINTI NAZRI",status:"LISA",kod:"MELA0325",firma:"SINAR KUASA RESOURCES"},
+{id:359,prog:"DPU",reg:"01DPU24F1034",nama:"MUHAMMAD NAUFAL BIN NORHALIM",status:"LISA",kod:"SELA4097",firma:"METRO TECH ENTERPRISE"},
+{id:360,prog:"DPU",reg:"01DPU24F1035",nama:"MUHAMMAD HAFIZ BIN GHAZALI",status:"LISA",kod:"TERE0561",firma:"VYAHISE ENTERPRISE"},
+{id:361,prog:"DPU",reg:"01DPU24F1036",nama:"MUHAMMAD IRFAN AFFENDY BIN MD NAZRI",status:"LISA",kod:"KEDA1429",firma:"JUARA EMPIRE"},
+{id:362,prog:"DPU",reg:"01DPU24F1037",nama:"WAN MUHAMMAD 'AFIF BIN WAN MOHD HAFEEDZ",status:"LISA",kod:"SELA0171",firma:"DENSO (MALAYSIA) SDN BHD"},
+{id:363,prog:"DPU",reg:"01DPU24F1038",nama:"MOHAMED HAZREEN IRFAN BIN MOHAMED ASRI",status:"LISA",kod:"PAHA0702",firma:"MANGALA ESTATE BOUTIQUE RESORT"},
+{id:364,prog:"DPU",reg:"01DPU24F1039",nama:"MUSYRIF BIN RIZAUDIN",status:"LISA",kod:"SELA4098",firma:"RM AIR-CONDITION"},
+{id:365,prog:"DPU",reg:"01DPU24F1041",nama:"MUHAMMAD ASHABUL YAMEEN BIN MOHD RASID",status:"LISA",kod:"SELA4123",firma:"MYCLQ HOLDINGS SDN BHD"},
+{id:366,prog:"DPU",reg:"01DPU24F1042",nama:"FARID IRFAN DANISH BIN ROSMAN",status:"LISA",kod:"SELA4050",firma:"MAYEKAWA (M) SDN BHD"},
+{id:367,prog:"DPU",reg:"01DPU24F1043",nama:"AHMAD THALHAH BIN MOHD NOAH",status:"LISA",kod:"",firma:""},
+{id:368,prog:"DPU",reg:"01DPU24F1044",nama:"SYAZA IZZATI BINTI MUHAMMAD SAAT",status:"LISA",kod:"SELA2784",firma:"MULTI COOL SYSTEM ENTERPRISE"},
+{id:369,prog:"DPU",reg:"01DPU24F1045",nama:"MUHAMMAD ATIQ HUSAINIE BIN HIZWAN",status:"LISA",kod:"KUAL0468",firma:"SHINRYO (MALAYSIA) SDN BHD"},
+{id:370,prog:"DPU",reg:"01DPU24F1046",nama:"MUHAMMAD SHARIL BIN MAZLAN",status:"LISA",kod:"SELA4123",firma:"MYCLQ HOLDINGS SDN BHD"},
+{id:371,prog:"DPU",reg:"01DPU24F1047",nama:"MUHAMMAD ARIF BIN MUHAMAD RUSMADI",status:"LISA",kod:"SELA2784",firma:"MULTI COOL SYSTEM ENTERPRISE"},
+{id:372,prog:"DPU",reg:"01DPU24F1051",nama:"MUHAMMAD SHAHIR BIN SUKRI",status:"LISA",kod:"PULA1041",firma:"ASHRAE SDN. BHD."},
+{id:373,prog:"DPU",reg:"01DPU24F1052",nama:"NORIBTISAM ZULKARNAIN BIN NORZAINDRA",status:"LISA",kod:"JOHO1046",firma:"AWANA BAYU (M) SDN BHD"},
+{id:374,prog:"DPU",reg:"01DPU24F1053",nama:"MUHAMMAD IKMAL BIN MOHD ARIFFIN",status:"LISA",kod:"PERA5594",firma:"ELCOMIX ENERGY ENTERPRISE"},
+{id:375,prog:"DPU",reg:"01DPU24F1054",nama:"MUHAMMAD NUR DANISH BIN MOHAMAD ZAHANI",status:"LISA",kod:"SELA3808",firma:"INFINITY COOLING EXPERT SDN BHD"},
+{id:376,prog:"DPU",reg:"01DPU24F1055",nama:"MEGAT DANIAL ISKANDAR BIN MEGAT FAIZULSAZZRY",status:"LISA",kod:"PERA5582",firma:"ASHATECH VENTURES"},
+{id:377,prog:"DPU",reg:"01DPU24F1056",nama:"MUHAMMAD ZARIQ IRWAN BIN MOHD FUAD",status:"LISA",kod:"KEDA1429",firma:"JUARA EMPIRE"},
+{id:378,prog:"DPU",reg:"01DPU24F1057",nama:"MUHAMMAD ANIQ HAZEEQ BIN AMINUDDIN",status:"LISA",kod:"SELA3808",firma:"INFINITY COOLING EXPERT SDN BHD"},
+{id:379,prog:"DPU",reg:"01DPU24F1058",nama:"AHMADI RAHIMI BIN HARUN",status:"LISA",kod:"SELA2355",firma:"HARTALEGA NGC SDN BHD"},
+{id:380,prog:"DPU",reg:"01DPU24F1059",nama:"ATHIF FARHAN BIN AHMAD FAIRUZ",status:"LISA",kod:"PULA1110",firma:"M&N MAJU ENTERPRISE"},
+{id:381,prog:"DPU",reg:"01DPU24F1060",nama:"ABDUL MU'IZZ BIN ZAINUDDIN",status:"LISA",kod:"TERE0562",firma:"PMINT URUS SDN. BHD."},
+{id:382,prog:"DPU",reg:"01DPU24F1061",nama:"MUHAMMAD SAFROLLAH BIN MUHAMMAD SABRI",status:"LISA",kod:"PERA5583",firma:"ME SERVICES"},
+{id:383,prog:"DPU",reg:"01DPU24F1063",nama:"MUHAMMAD HAFIZZUDIN BIN SUFIAN SHAHURI",status:"LISA",kod:"SELA4101",firma:"FUTURE COOL ENGINEERING"},
+{id:384,prog:"DPU",reg:"01DPU24F1064",nama:"AHMAD SADEQ MUSSADEQ BIN MOHD HAIKAL",status:"LISA",kod:"SELA3808",firma:"INFINITY COOLING EXPERT SDN BHD"},
+{id:385,prog:"DPU",reg:"01DPU24F1065",nama:"MUHAMMAD DANIAL IMAN BIN MUHAMAD ISMAIL",status:"LISA",kod:"PULA1041",firma:"ASHRAE SDN. BHD."},
+{id:386,prog:"DPU",reg:"01DPU24F1067",nama:"MUHAMMAD AFIQ HAKIMI BIN MOHAMED ZUBAIR",status:"LISA",kod:"PULA1041",firma:"ASHRAE SDN. BHD."},
+{id:387,prog:"DPU",reg:"01DPU24F1068",nama:"MUHAMMAD LUQMAN AL-HAKIM BIN MOHD HAMTHAN",status:"LISA",kod:"",firma:""},
+{id:388,prog:"DPU",reg:"01DPU24F1069",nama:"MUHAMMAD HAZIQ BIN JOY DIZULKARNAIN",status:"LISA",kod:"JOHO1046",firma:"AWANA BAYU (M) SDN BHD"},
+{id:389,prog:"DPU",reg:"01DPU24F1071",nama:"SAIFUL AMIR BIN AZLANAMIR",status:"LISA",kod:"SELA3770",firma:"SCHINKELS TECHNIK SDN BHD"},
+{id:390,prog:"DPU",reg:"01DPU24F1073",nama:"MUHAMMAD FARHAN NAJMI BIN MOHD NASIR",status:"LISA",kod:"KUAL2087",firma:"D&Z AIR-CONDITIONING SERVICES SDN BHD"},
+{id:391,prog:"DPU",reg:"01DPU24F1074",nama:"MUHAMMAD IKHWAN HAKIMI BIN AZNI",status:"LISA",kod:"SELA4122",firma:"KS ARCTIC SOLUTIONS"},
+{id:392,prog:"DPU",reg:"01DPU24F1075",nama:"MUHAMMAD AMIRSYAZWAN BIN SHAMSUDIN",status:"LISA",kod:"JOHO1046",firma:"AWANA BAYU (M) SDN BHD"},
+{id:393,prog:"DPU",reg:"01DPU24F1077",nama:"WAN MUHAMMAD NABIL BIN WAN AHMAD RAFAAT",status:"LISA",kod:"SELA2602",firma:"PRIHODA MALAYSIA SDN BHD"},
+{id:394,prog:"DPU",reg:"01DPU24F1078",nama:"ZECK FAYAZ BIN ITHININ",status:"LISA",kod:"SELA3808",firma:"INFINITY COOLING EXPERT SDN BHD"},
+{id:395,prog:"DPU",reg:"01DPU24F1080",nama:"FIRDANISH BIN YAHYA",status:"LISA",kod:"SELA3248",firma:"MEGATARA SDN BHD"},
+{id:396,prog:"DPU",reg:"01DPU24F1082",nama:"AIN ADAWIYAH SEPHIA BINTI AHMAD FAUZI",status:"LISA",kod:"SELA4100",firma:"SYMMETRY ENGINEERING SDN. BHD."},
+{id:397,prog:"DPU",reg:"01DPU24F1083",nama:"NUR ARIFF BIN TUKIRAN",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:398,prog:"DPU",reg:"01DPU24F1084",nama:"MOHAMAD AZHAD HILMI BIN ABDUL AZIZ",status:"PELAJAR (EXTEND)",kod:"",firma:""},
+{id:399,prog:"DPU",reg:"01DPU24F1087",nama:"FATHURRAHMAN HAKIM BIN MOHD RASDI",status:"LISA",kod:"PULA1041",firma:"ASHRAE SDN. BHD."},
+{id:400,prog:"DPU",reg:"01DPU24F1088",nama:"HANIF FARHAN BIN MUSTAPHA",status:"LISA",kod:"KELA0583",firma:"ARICOOL ENGINEERING"},
+{id:401,prog:"DPU",reg:"01DPU24F1090",nama:"MUHAMMAD ADIB BIN ABDUL MALEK",status:"LISA",kod:"",firma:""},
+{id:402,prog:"DPU",reg:"01DPU24F1091",nama:"MUHAMMAD ATHIF HAZIMI BIN AZMI",status:"LISA",kod:"SELA3248",firma:"MEGATARA SDN BHD"},
+{id:403,prog:"DPU",reg:"01DPU24F1095",nama:"MUHAMMAD AIMAN DANISH BIN REZDUAN",status:"LISA",kod:"NEGE0577",firma:"FENG FONG AIR CONDITIONING AND ENGINEERING SDN BHD"}
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ══════════════════════════════��═════════════
+let filterTiadaProg = "SEMUA";
+let filterSemuaProg = "SEMUA";
+let searchTiadaQ = "";
+let searchSemuaQ = "";
+let tiadaPage = 1;
+let semuaPage = 1;
+const PAGE_SIZE = 20;
+let modalIdx = null;
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+function getTiadaList() {
+  return pelajar.filter(p => {
+    const matchProg = filterTiadaProg === "SEMUA" || p.prog === filterTiadaProg;
+    const matchSearch = searchTiadaQ === "" || p.nama.toLowerCase().includes(searchTiadaQ) || p.reg.toLowerCase().includes(searchTiadaQ);
+    return matchProg && matchSearch && p.firma === "";
+  });
+}
+
+function getSemuaList() {
+  return pelajar.filter(p => {
+    const matchProg = filterSemuaProg === "SEMUA" || p.prog === filterSemuaProg;
+    const matchSearch = searchSemuaQ === "" || p.nama.toLowerCase().includes(searchSemuaQ) || p.reg.toLowerCase().includes(searchSemuaQ);
+    return matchProg && matchSearch;
+  });
+}
+
+function statusBadge(s) {
+  if (s.includes("EXTEND")) return `<span class="badge badge-extend">EXTEND</span>`;
+  if (s.includes("TLISA")) return `<span class="badge badge-tlisa">TLISA</span>`;
+  if (s.includes("TANGGUH")) return `<span class="badge badge-tangguh">TANGGUH LI</span>`;
+  return `<span class="badge badge-lisa">LISA</span>`;
+}
+
+function progBadge(p) {
+  return `<span class="td-prog prog-${p}">${p}</span>`;
+}
+
+function firmaCell(p) {
+  if (p.firma === "") return `<span class="tiada-tag">⚠ TIADA</span>`;
+  return `<span class="firma-text">${p.kod ? `<b>${p.kod}</b> — ` : ''}${p.firma}</span>`;
+}
+
+// ════════════════════════════════════════════
+// RENDER TABLES
+// ════════════════════════════════════════════
+function renderTiada() {
+  const list = getTiadaList();
+  const total = list.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  tiadaPage = Math.min(tiadaPage, totalPages);
+  const start = (tiadaPage - 1) * PAGE_SIZE;
+  const slice = list.slice(start, start + PAGE_SIZE);
+
+  document.getElementById("tiada-count-badge").textContent = `${total} pelajar`;
+  const tbody = document.getElementById("tiada-tbody");
+  tbody.innerHTML = slice.map((p, i) => `
+    <tr>
+      <td class="td-no">${start + i + 1}</td>
+      <td class="td-regnum">${p.reg}</td>
+      <td class="td-nama">${p.nama}</td>
+      <td>${progBadge(p.prog)}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>${firmaCell(p)}</td>
+      <td style="color:var(--abu-teks);font-size:0.75rem;text-align:center">—</td>
+    </tr>`).join('');
+
+  document.getElementById("tiada-pg-info").textContent = `Papar ${start + 1}–${Math.min(start + PAGE_SIZE, total)} daripada ${total}`;
+  renderPagination("tiada", totalPages);
+}
+
+function renderSemua() {
+  const list = getSemuaList();
+  const total = list.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  semuaPage = Math.min(semuaPage, totalPages);
+  const start = (semuaPage - 1) * PAGE_SIZE;
+  const slice = list.slice(start, start + PAGE_SIZE);
+
+  document.getElementById("semua-count-badge").textContent = `${total} pelajar`;
+  const tbody = document.getElementById("semua-tbody");
+  tbody.innerHTML = slice.map((p, i) => `
+    <tr>
+      <td class="td-no">${start + i + 1}</td>
+      <td class="td-regnum">${p.reg}</td>
+      <td class="td-nama">${p.nama}</td>
+      <td>${progBadge(p.prog)}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>${firmaCell(p)}</td>
+      <td style="color:var(--abu-teks);font-size:0.75rem;text-align:center">—</td>
+    </tr>`).join('');
+
+  document.getElementById("semua-pg-info").textContent = `Papar ${start + 1}–${Math.min(start + PAGE_SIZE, total)} daripada ${total}`;
+  renderPagination("semua", totalPages);
+}
+
+function renderPagination(prefix, totalPages) {
+  const curPage = prefix === "tiada" ? tiadaPage : semuaPage;
+  const container = document.getElementById(`${prefix}-pg-btns`);
+  let html = `<button class="pg-btn" onclick="goPage('${prefix}',${curPage - 1})" ${curPage <= 1 ? 'disabled' : ''}>‹</button>`;
+  const start = Math.max(1, curPage - 2);
+  const end = Math.min(totalPages, curPage + 2);
+  if (start > 1) html += `<button class="pg-btn" onclick="goPage('${prefix}',1)">1</button>${start > 2 ? '<span style="padding:0 4px">…</span>' : ''}`;
+  for (let i = start; i <= end; i++) {
+    html += `<button class="pg-btn ${i === curPage ? 'active' : ''}" onclick="goPage('${prefix}',${i})">${i}</button>`;
+  }
+  if (end < totalPages) html += `${end < totalPages - 1 ? '<span style="padding:0 4px">…</span>' : ''}<button class="pg-btn" onclick="goPage('${prefix}',${totalPages})">${totalPages}</button>`;
+  html += `<button class="pg-btn" onclick="goPage('${prefix}',${curPage + 1})" ${curPage >= totalPages ? 'disabled' : ''}>›</button>`;
+  container.innerHTML = html;
+}
+
+function goPage(prefix, page) {
+  if (prefix === "tiada") { tiadaPage = page; renderTiada(); }
+  else { semuaPage = page; renderSemua(); }
+}
+
+// ════════════════════════════════════════════
+// FILTER / SEARCH
+// ════════════════════════════════════════════
+function filterTiada(prog, el) {
+  filterTiadaProg = prog;
+  document.querySelectorAll('#tab-tiada-firma .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  tiadaPage = 1;
+  renderTiada();
+}
+
+function filterSemua(prog, el) {
+  filterSemuaProg = prog;
+  document.querySelectorAll('#tab-semua-pelajar .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  semuaPage = 1;
+  renderSemua();
+}
+
+function searchTiada() {
+  searchTiadaQ = document.getElementById("search-tiada").value.toLowerCase();
+  tiadaPage = 1;
+  renderTiada();
+}
+
+function searchSemua() {
+  searchSemuaQ = document.getElementById("search-semua").value.toLowerCase();
+  semuaPage = 1;
+  renderSemua();
+}
+
+
+// ════════════════════════════════════════════
+// KPI
+// ════════════════════════════════════════════
+function updateKPICards() {
+  const total = pelajar.length;
+  const lisa = pelajar.filter(p => p.status.includes("LISA") && !p.status.includes("EXTEND") && !p.status.includes("TLISA")).length;
+  const extend = pelajar.filter(p => p.status.includes("EXTEND")).length;
+  const tlisa = pelajar.filter(p => p.status.includes("TLISA")).length;
+  const tiada = pelajar.filter(p => p.firma === "").length;
+  document.getElementById("kpi-jumlah").textContent = total;
+  document.getElementById("kpi-lisa").textContent = lisa;
+  document.getElementById("kpi-lisa-pct").textContent = (lisa/total*100).toFixed(1) + "%";
+  document.getElementById("kpi-extend").textContent = extend;
+  document.getElementById("kpi-extend-pct").textContent = (extend/total*100).toFixed(1) + "%";
+  document.getElementById("kpi-tlisa").textContent = tlisa;
+  document.getElementById("kpi-tlisa-pct").textContent = (tlisa/total*100).toFixed(1) + "%";
+  document.getElementById("kpi-tiada").textContent = tiada;
+  document.getElementById("kpi-tiada-pct").textContent = (tiada/total*100).toFixed(1) + "%";
+}
+
+// ════════════════════════════════════════════
+// SUMMARY TABLE
+// ════════════════════════════════════════════
+function getStats(prog) {
+  const list = prog === "ALL" ? pelajar : pelajar.filter(p => p.prog === prog);
+  const jumlah = list.length;
+  const lisa = list.filter(p => p.status.includes("LISA") && !p.status.includes("EXTEND") && !p.status.includes("TLISA")).length;
+  const extend = list.filter(p => p.status.includes("EXTEND")).length;
+  const tlisa = list.filter(p => p.status.includes("TLISA")).length;
+  const tiada = list.filter(p => p.firma === "").length;
+  const ada = jumlah - tiada;
+  return {jumlah, lisa, extend, tlisa, ada, tiada};
+}
+
+function renderSummaryTable() {
+  const progs = ["DAD", "DEM", "DKM", "DPU"];
+  const tbody = document.getElementById("summary-tbody");
+  let html = "";
+  progs.forEach(prog => {
+    const s = getStats(prog);
+    const pct = (s.ada/s.jumlah*100).toFixed(1);
+    const color = pct >= 80 ? '#27ae60' : pct >= 60 ? '#f39c12' : '#e74c3c';
+    html += `<tr>
+      <td><span class="td-prog prog-${prog}">${prog}</span></td>
+      <td><b>${s.jumlah}</b></td>
+      <td style="color:#27ae60;font-weight:700">${s.lisa}</td>
+      <td style="color:#f39c12;font-weight:700">${s.extend}</td>
+      <td style="color:#9b59b6;font-weight:700">${s.tlisa}</td>
+      <td style="color:#27ae60;font-weight:700">${s.ada}</td>
+      <td style="color:#e74c3c;font-weight:700">${s.tiada}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="progress-wrap" style="flex:1">
+            <div class="progress-bar" style="width:${pct}%;background:${color}"></div>
+          </div>
+          <span style="font-weight:700;color:${color};font-size:0.8rem">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  });
+  const all = getStats("ALL");
+  const pctAll = (all.ada/all.jumlah*100).toFixed(1);
+  html += `<tr>
+    <td><b>JUMLAH</b></td>
+    <td><b>${all.jumlah}</b></td>
+    <td style="color:#27ae60;font-weight:800">${all.lisa}</td>
+    <td style="color:#f39c12;font-weight:800">${all.extend}</td>
+    <td style="color:#9b59b6;font-weight:800">${all.tlisa}</td>
+    <td style="color:#27ae60;font-weight:800">${all.ada}</td>
+    <td style="color:#e74c3c;font-weight:800">${all.tiada}</td>
+    <td><b>${pctAll}%</b></td>
+  </tr>`;
+  tbody.innerHTML = html;
+}
+
+// ════════════════════════════════════════════
+// CHARTS
+// ════════════════════════════════════════════
+let charts = {};
+
+function initCharts() {
+  charts.c1 = echarts.init(document.getElementById("chart1"));
+  charts.c2 = echarts.init(document.getElementById("chart2"));
+  charts.c3 = echarts.init(document.getElementById("chart3"));
+  charts.c4 = echarts.init(document.getElementById("chart4"));
+  updateCharts();
+  window.addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
+}
+
+function updateCharts() {
+  const progs = ["DAD","DEM","DKM","DPU"];
+  const stats = progs.map(p => getStats(p));
+
+  // Chart 1 — Jumlah mengikut program
+  charts.c1.setOption({
+    tooltip: { trigger: "axis" },
+    xAxis: { type: "category", data: progs, axisLabel: { fontWeight: "bold" } },
+    yAxis: { type: "value", name: "Bilangan" },
+    series: [{
+      type: "bar", barWidth: "50%",
+      data: stats.map(s => s.jumlah),
+      itemStyle: { borderRadius: [6,6,0,0],
+        color: (p) => ["#1a7a4a","#e91e8c","#2ecc71","#f06292"][p.dataIndex] },
+      label: { show: true, position: "top", fontWeight: "bold", fontSize: 13 }
+    }],
+    grid: { left: 40, right: 20, bottom: 30, top: 40 }
+  });
+
+  // Chart 2 — Status bertindih
+  charts.c2.setOption({
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    legend: { bottom: 0, itemGap: 16 },
+    xAxis: { type: "category", data: progs },
+    yAxis: { type: "value" },
+    series: [
+      { name: "LISA", type: "bar", stack: "a", barWidth: "50%", data: stats.map(s => s.lisa), itemStyle: { color: "#1a7a4a", borderRadius: [0,0,0,0] } },
+      { name: "EXTEND", type: "bar", stack: "a", data: stats.map(s => s.extend), itemStyle: { color: "#f39c12" } },
+      { name: "TLISA", type: "bar", stack: "a", data: stats.map(s => s.tlisa), itemStyle: { color: "#9b59b6" } }
+    ],
+    grid: { left: 40, right: 20, bottom: 50, top: 20 }
+  });
+
+  // Chart 3 — Donut ADA vs TIADA
+  const all = getStats("ALL");
+  charts.c3.setOption({
+    tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" },
+    legend: { bottom: 0 },
+    series: [{
+      type: "pie", radius: ["40%","70%"], center: ["50%","45%"],
+      data: [
+        { name: "Ada Firma", value: all.ada, itemStyle: { color: "#27ae60" } },
+        { name: "Tiada Firma", value: all.tiada, itemStyle: { color: "#e91e8c" } }
+      ],
+      label: { formatter: "{b}\n{c} ({d}%)", fontWeight: "bold" }
+    }]
+  });
+
+  // Chart 4 — TIADA firma by prog
+  charts.c4.setOption({
+    tooltip: { trigger: "axis" },
+    xAxis: { type: "category", data: progs },
+    yAxis: { type: "value", name: "Bilangan" },
+    series: [{
+      type: "bar", barWidth: "50%",
+      data: stats.map(s => s.tiada),
+      itemStyle: { borderRadius: [6,6,0,0],
+        color: (p) => ["#e74c3c","#c0392b","#ff6b6b","#ff4757"][p.dataIndex] },
+      label: { show: true, position: "top", fontWeight: "bold", fontSize: 14, color: "#e74c3c" }
+    }],
+    grid: { left: 40, right: 20, bottom: 30, top: 40 }
+  });
+}
+
+// ════════════════════════════════════════════
+// TAB SWITCHING
+// ════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  event.target.classList.add("active");
+  if (tab === "ringkasan") setTimeout(() => Object.values(charts).forEach(c => c.resize()), 50);
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+updateKPICards();
+renderSummaryTable();
+renderTiada();
+renderSemua();
+initCharts();
+</script>
+</body>
+</html>
